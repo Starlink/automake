@@ -56,6 +56,7 @@ dist_am_DATA = \
   %D%/scripts.am \
   %D%/starlink.am \
   %D%/starlink_messgen.am \
+  %D%/starlink_stardocs.am \
   %D%/subdirs.am \
   %D%/tags.am \
   %D%/texi-vers.am \
