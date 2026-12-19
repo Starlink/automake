@@ -471,6 +471,13 @@ my $am_file = 'BUG';
 my %starlink_seen_features = ();
 my %starlink_predist_sources = ();
 
+# Override rules file for given prefix_PRIMARY targets.
+# That is, $special_rules_file{share_DATA}='foo' would cause foo.am,
+# rather than data.am, to be the file substituted when generating the
+# Makefile.in fragments for the share_DATA targets and variables.
+my %special_rules_file = ();
+
+
 ################################################################
 
 ## ------------------------------------------ ##
@@ -3876,9 +3883,55 @@ sub handle_man_pages ()
     unless option 'no-installman';
 }
 
-
+# Handle DATA variables.
+# STARLINK-MODS: the prefixes star{docs,etc,help,examples} are additions here,
+# and must match the similar directories defined in
+# buildsupport/starconf/starconf.m4.in 
 sub handle_data ()
 {
+    # Starlink extension:
+    my @stardirs = qw( stardocs staretc starexamples starhelp starnews );
+    $special_rules_file{stardocs_DATA} = 'starlink_stardocs';
+    if (defined $starlink_seen_features{'per-package-dirs'})
+      {
+        # Two magic things happen in this case.  Neither of these is a
+        # Good Thing (in Norman's humble opinion), but they're
+        # traditional behaviour in Starlink applications, and
+        # therefore must be preserved.  Reactionary!  Infamy!  All
+        # intellectuals to the fields!  Except for me, obviously, and
+        # people I like, and people with other virtues, and I don't
+        # think I really have the temperament to be a revolutionary.
+        # But aaaaanyway: installing data into .../bin is supported
+        # (because if I don't, the users will do it anyway, and probably
+        # botch it), and version.dat is back.
+
+        # Allow data installs into the bin directory.  bin_DATA is a
+        # user variable, am__bin_DATA is ours (is this the right way
+        # to do this? --  I rather suspect it isn't, but can't work
+        # out what would be preferred)
+        push (@stardirs, 'bin');
+
+        if (var('bin_SCRIPTS') || var('bin_PRORGRAMS') || var('bin_MONOLITHS'))
+          {
+            # Additionally, in this case, cause the magic extra file
+            # version.dat to be (created and) installed in the
+            # binaries directory.  Do this only if the user is already
+            # planning to install programs in this directory.
+            # This will cause version.dat to be installed more than
+            # once, if there happens to be installed binaries in more
+            # than one (sub)directory, but that's harmless.
+            push (@stardirs, 'am__bin');
+            Automake::Variable::define('am__bindir', VAR_MAKEFILE,
+                                       '', TRUE,
+                                       '$(bindir)',
+                                       '', INTERNAL, VAR_ASIS);
+            Automake::Variable::define('am__bin_DATA', VAR_MAKEFILE,
+                                       '', TRUE, # set in all conditions
+                                       'version.dat',
+                                       '', INTERNAL, VAR_ASIS);
+          }
+      }
+
     am_install_var ('-noextra', '-candist', 'data', 'DATA',
                     'data', 'dataroot', 'doc', 'dvi', 'html', 'pdf',
                     'ps', 'sysconf', 'sharedstate', 'localstate',
@@ -8220,17 +8273,22 @@ sub am_install_var
 
       # Singular form of $PRIMARY.
       (my $one_primary = $primary) =~ s/S$//;
-      $output_rules .= file_contents ($file, $where,
-                                      PRIMARY     => $primary,
-                                      ONE_PRIMARY => $one_primary,
-                                      DIR         => $X,
-                                      NDIR        => $nodir_name,
-                                      BASE        => $strip_subdir,
-                                      EXEC        => $exec_p,
-                                      INSTALL     => $install_p,
-                                      DIST        => $dist_p,
-                                      DISTVAR     => $distvar,
-                                      'CK-OPTS'   => $check_options_p);
+
+      # substitute filel '$file', unless there's an overriding entry
+      # in %special_rules_file.
+      $output_rules .= file_contents (($special_rules_file{$X.'_'.$primary}
+                                        || $file),
+                                      $where,
+				      PRIMARY     => $primary,
+				      ONE_PRIMARY => $one_primary,
+				      DIR         => $X,
+				      NDIR        => $nodir_name,
+				      BASE        => $strip_subdir,
+				      EXEC      => $exec_p,
+				      INSTALL   => $install_p,
+				      DIST      => $dist_p,
+				      DISTVAR   => $distvar,
+				      'CK-OPTS' => $check_options_p);
     }
 
   # The JAVA variable is used as the name of the Java interpreter.
