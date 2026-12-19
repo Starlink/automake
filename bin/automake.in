@@ -20,6 +20,17 @@
 # Perl reimplementation by Tom Tromey <tromey@redhat.com>, and
 # Alexandre Duret-Lutz <adl@gnu.org>.
 
+# STARLINK-MODS: this file is substantially changed in detail from the
+# version in upstream automake, though the _structure_ should be
+# largely unchanged.  As a result, there should be relatively few
+# places where there will be conflicts, if a new upstream automake is
+# imported and merged.  At the same time, however, there are a couple
+# of places where there will not be conflicts where there should be,
+# or where special attention is needed.  These are noted below, and
+# can be found by searching for the string 'STARLINK-MODS'.  The list
+# isn't necessarily exhaustive, and if you do this and find areas
+# which need this attention drawn to them, then add this tag for the future.
+
 package Automake;
 
 use 5.006; use strict; use warnings;
@@ -135,6 +146,8 @@ sub yacc_lex_finish_helper ();
 
 # Starlink-specific.
 sub link_script_word ($$);
+sub handle_starlink ();
+sub handle_starlink_dist ();
 
 ## ----------- ##
 ## Constants.  ##
@@ -452,6 +465,10 @@ my $required_conf_file_queue;
 
 # The name of the Makefile currently being processed.
 my $am_file = 'BUG';
+
+# Starlink-specific: Starlink features found when tracing configure.ac.
+my %starlink_seen_features = ();
+my %starlink_predist_sources = ();
 
 ################################################################
 
@@ -4181,6 +4198,8 @@ sub handle_dist ()
   my $flm = option ('filename-length-max');
   my $filename_filter = $flm ? '.' x (1 + $flm->[1]) : '';
 
+  my $starlink_rules = defined $starlink_seen_features{star_defaults};
+
   $output_rules .= file_contents ('distdir',
 				  new Automake::Location,
 				  %transform,
@@ -4193,8 +4212,37 @@ sub handle_dist ()
   # including selective config.status reruns and automatic remakes.
   $output_rules .= subst ('am__optional_rules') . "\n"
     if $relative_dir eq '.' && exists $configure_vars{'am__optional_rules'};
+
+  # Starlink-specific: handle extra distribution features required for Starlink code,
+  # but not if the macro STAR_DEFAULTS wasn't seen.  This will be the case
+  # if we're configuring thirdparty code, which we typically do not intend
+  # to distribute.  This might need to become finer-grained.
+  handle_starlink_dist
+    if $starlink_rules;
 }
 
+
+# handle_starlink_dist
+# --------------------
+# Extra distribution work for Starlink.
+sub handle_starlink_dist ()
+{
+  # Make sure that the DISTFILES files do not include any of the files
+  # mentioned in STAR_PREDIST_SOURCES.
+  my $distfiles = var ('DISTFILES');
+  if ($distfiles)
+    {
+      foreach my $distsrc ($distfiles->value_as_list_recursive())
+        {
+          if (defined($starlink_predist_sources{$distsrc}))
+            {
+              my $where = new Automake::Location;
+              msg ('syntax', $where,
+                   "distributed file $distsrc listed in STAR_PREDIST_SOURCES");
+            }
+        }
+    }
+}
 
 # check_directory ($NAME, $WHERE [, $RELATIVE_DIR = "."])
 # -------------------------------------------------------
@@ -4868,7 +4916,22 @@ sub handle_all
     push (@all, "all-local")
       if user_phony_rule "all-local";
 
-    pretty_print_rule ("all-am:", "\t\t", @all);
+    # Starlink-specific: if the STAR_SUPPRESS_BUILD_IF macro was present
+    # in configure.ac, then add another step of indirection to the all-am
+    # target.  That macro will substitute ALL_TARGET to be one of
+    # all-am-normal, which is the usual all-am target, or
+    # all-am-suppress, which does nothing except write a useful (we
+    # hope) message.
+    if ($starlink_seen_features{suppress_build})
+      {
+        pretty_print_rule ('all-am:', "\t", '$(ALL_TARGET)');
+        pretty_print_rule ('all-am-normal:', "\t\t", @all);
+        depend ('.PHONY', 'all-am-normal', 'all-am-suppress');
+      }
+    else
+      {
+        pretty_print_rule ("all-am:", "\t\t", @all);
+      }
     depend ('.PHONY', 'all-am', 'all');
 
 
@@ -5422,6 +5485,79 @@ sub handle_minor_options ()
     }
 }
 
+# Starlink-specific: rules for Starlink documentation, .ifl files,
+# version.dat and suppressed builds.
+sub handle_starlink ()
+{
+    my $havelatex = ($starlink_seen_features{latexdocs} || 0);
+    my $havexml =   ($starlink_seen_features{xmldocs}   || 0);
+    my $suppress_build =   ($starlink_seen_features{suppress_build}   || 0);
+
+    # messgen handled in handle_messgen
+
+    # Enhance the list of maintainer-clean files to include the following,
+    # either installed by starconf or by the 'make world' process.
+    foreach my $fn ( qw( starconf.status make.log configure.log ))
+      {
+        $clean_files{$fn} = MAINTAINER_CLEAN;
+      }
+
+    # Do we need to compile .ifl files?
+    # $starlink_seen_features{compifl} was possibly set in
+    # handle_monoliths.
+    my $want_compifl = 0;
+    if (defined($starlink_seen_features{compifl})
+        && $starlink_seen_features{compifl})
+      {
+        $want_compifl = 1;
+        register_suffix_rule (INTERNAL, '.ifl', '.ifc');
+      }
+
+    my $havesomedocs = 0;
+    if ($havelatex || $havexml)
+      {
+        register_suffix_rule (INTERNAL, '.tex', '.dvi');
+        register_suffix_rule (INTERNAL, '.dvi', '.ps');
+        register_suffix_rule (INTERNAL, '.tex', '.pdf');
+        $havesomedocs = 1;
+      }
+    if ($havelatex) 
+      {
+        # the starlink.am file defines template rules to generate
+        # documentation.  These include a .tex.htx_tar rule, which
+        # isn't picked up as a new suffix unless we declare the suffix
+        # rule here.  Simply adding to the SUFFIXES variable doesn't
+        # work, since that variable is special.  The other two rules
+        # aren't really necessary, but do no harm.
+        register_suffix_rule (INTERNAL, '.tex', '.htx_tar');
+      }
+    if ($havexml)
+      {
+        # ditto, but for the XML rules
+        register_suffix_rule (INTERNAL, '.xml', '.tex');
+        register_suffix_rule (INTERNAL, '.xml', '.htx_tar');
+        register_suffix_rule (INTERNAL, '.xml', '.texml_tar');
+      }
+
+    push_dist_common ('$(stardocs_DATA)')
+      if (var 'stardocs_DATA');
+
+    # Include the rule for version.dat if the per-package-dirs option was seen
+    # (note that the resulting rule is redundant unless version.dat
+    # was added to am__bin_DATA in handle_data above).
+    my $want_version_dat = defined $starlink_seen_features{'per-package-dirs'};
+
+    $output_rules .= file_contents ('starlink',
+                                    new Automake::Location,
+                                    HAVEDOCS => $havesomedocs,
+                                    LATEXDOCS => $havelatex,
+                                    XMLDOCS => $havexml,
+                                    COMPIFL => $want_compifl,
+                                    VERSIONDAT => $want_version_dat,
+                                    ALL_AM_SUPPRESS => $suppress_build,
+                                   );
+}
+
 ################################################################
 
 # ($OUTPUT, @INPUTS)
@@ -5545,6 +5681,15 @@ sub scan_autoconf_traces
 		m4_include => 1,
 		m4_sinclude => 1,
 		sinclude => 1,
+                # Starlink-specific.
+                STAR_SUPPRESS_BUILD_IF => 2,
+                STAR_DEFAULTS => 0,
+                STAR_LATEX_DOCUMENTATION => 1,
+                STAR_XML_DOCUMENTATION => 1,
+                STAR_MESSGEN => 0,
+                STAR_MONOLITHS => 0,
+                STAR_PREDIST_SOURCES => 1,
+                STAR_SPECIAL_INSTALL_COMMAND => 1,
 	      );
 
   # Suppress all warnings from this invocation of autoconf.
@@ -5584,6 +5729,7 @@ sub scan_autoconf_traces
 	}
 
       # Alphabetical ordering please.
+      # But all Starlink ones at the end.
       if ($macro eq 'AC_CANONICAL_BUILD')
 	{
 	  if ($seen_canonical <= AC_CANONICAL_BUILD)
@@ -5807,6 +5953,68 @@ EOF
      	                       A68 => 1);
 	    }
 	}
+      # Starlink-specific: the STAR_* macros from starconf.
+      elsif ($macro eq 'STAR_SUPPRESS_BUILD_IF')
+        {
+          $starlink_seen_features{suppress_build} = 1;
+        }
+      elsif ($macro eq 'STAR_DEFAULTS')
+        {
+            $starlink_seen_features{star_defaults} = 1;
+            if (defined $args[1])
+              {
+                $starlink_seen_features{'per-package-dirs'} = 1
+                  if ($args[1] =~ 'per-package-dirs');
+              }
+        }
+      elsif ($macro eq 'STAR_LATEX_DOCUMENTATION')
+        {
+          if (defined $starlink_seen_features{latexdocs})
+            {
+              $starlink_seen_features{latexdocs} .= ' '.$args[1];
+            }
+          else
+            {
+              $starlink_seen_features{latexdocs} = $args[1];
+            }
+        }
+      elsif ($macro eq 'STAR_MESSGEN')
+        {
+          $starlink_seen_features{messgen} = 1;
+        }
+      elsif ($macro eq 'STAR_MONOLITHS')
+        {
+          $starlink_seen_features{monoliths} = 1;
+        }
+      elsif ($macro eq 'STAR_PREDIST_SOURCES')
+        {
+          foreach my $src (split(' ', $args[1]))
+            {
+              if (defined($starlink_predist_sources{$src}))
+                {
+                  print STDERR "Predist source $src seen twice\n";
+                }
+              else
+                {
+                  $starlink_predist_sources{$src} = 1;
+                }
+            }
+        }
+      elsif ($macro eq 'STAR_SPECIAL_INSTALL_COMMAND')
+        {
+          $starlink_seen_features{'special-install'} = $args[1];
+        }
+      elsif ($macro eq 'STAR_XML_DOCUMENTATION')
+        {
+          if (defined $starlink_seen_features{xmldocs})
+            {
+              $starlink_seen_features{xmldocs} += ' '.$args[1];
+            }
+          else
+            {
+              $starlink_seen_features{xmldocs} = $args[1];
+            }
+        }
     }
 
   error ($where, "condition stack not properly closed")
@@ -8452,6 +8660,9 @@ sub generate_makefile
   handle_minor_options;
   # Must come after handle_programs so that %known_programs is up-to-date.
   handle_tests;
+
+  # Starlink-specific material.
+  handle_starlink;
 
   # This must come after most other rules.
   handle_dist;
