@@ -148,6 +148,7 @@ sub yacc_lex_finish_helper ();
 
 # Starlink-specific.
 sub define_link_dependencies ($$);
+sub link_script_word ($$);
 sub handle_monoliths ();
 sub handle_starlink ();
 sub handle_starlink_dist ();
@@ -2355,10 +2356,14 @@ sub handle_lib_objects
 
   my $seen_libobjs = 0;
   my $flagvar = 0;
+  # Starlink-specific: link-script calls are neither flags nor objects.
+  my $in_link_script = 0;
 
   $var->traverse_recursively
     (sub {
        my ($subvar, $val, $cond, $full_cond) = @_;
+
+       return () if link_script_word ($val, \$in_link_script);
 
        if ($val =~ /^-/)
 	 {
@@ -2436,6 +2441,7 @@ sub handle_link_dependencies ()
 sub define_link_dependencies ($$)
 {
   my ($varname, $xname) = @_;
+  my $in_link_script = 0;
   transform_variable_recursively
     ($varname, $xname . '_DEPENDENCIES',
      'am__DEPENDENCIES', 0, INTERNAL,
@@ -2446,15 +2452,37 @@ sub define_link_dependencies ($$)
        return () if $val =~ /^-/;
        return () if $val =~ /^\@.*\@$/
                     && $val !~ /^\@(LT)?(LIBOBJS|ALLOCA)\@$/;
-       # Starlink-specific: Starlink libraries provide a script
-       # `X_link` or `X_link_adam` (X is letters and underscores,
-       # optionally preceded by exactly "$(srcdir)/") that prints the
-       # -l options needed to link with the library.  It is not a
-       # dependency, and may not exist yet when automake runs.
-       # Spaces cannot appear, since they are parsed away earlier.
-       return () if $val =~ m{^`(\$\(srcdir\)/)?[A-Za-z_]*_link(_adam)?`$};
+       # Starlink-specific: a link-script call is not a dependency,
+       # and the script may not exist yet when automake runs.
+       return () if link_script_word ($val, \$in_link_script);
        return $val;
      });
+}
+
+# link_script_word ($VAL, \$IN_CALL)
+# ----------------------------------
+# Starlink-specific: Starlink libraries provide a script `X_link` or
+# `X_link_adam` (X is letters and underscores, optionally preceded by
+# exactly "$(srcdir)/") that prints the -l options needed to link with
+# the library.  The script may take arguments, as in `ast_link -ems`.
+# Variables are traversed one whitespace-separated word at a time, so a
+# call with arguments spans several words.  Return true if $VAL, the
+# next word of an LDADD or LIBADD variable, is part of such a call.
+# $IN_CALL refers to a scalar, initially false, that records whether a
+# call has been opened but not yet closed; pass the same scalar for
+# every word of one traversal.
+sub link_script_word ($$)
+{
+  my ($val, $in_call) = @_;
+  if ($$in_call)
+    {
+      $$in_call = 0 if $val =~ /`$/;
+      return 1;
+    }
+  return 0
+    unless $val =~ m{^`(\$\(srcdir\)/)?[A-Za-z_]*_link(_adam)?(`?)$};
+  $$in_call = 1 unless $3;
+  return 1;
 }
 
 # handle_LIBOBJS_or_ALLOCA ($VAR, $BASE)
