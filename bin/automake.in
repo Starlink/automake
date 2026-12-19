@@ -2738,6 +2738,8 @@ sub handle_programs ()
       my($xlink, $vlink) = define_per_target_linker_variable ($linker, $xname);
       $vlink = verbose_flag ($vlink || 'GEN');
 
+      my $linkmagic = derive_linkmagic ($xlink);
+
       # If the resulting program lies in a subdirectory,
       # ensure that the directory exists before we need it.
       my $dirstamp = require_build_directory_maybe ($one_file);
@@ -2751,7 +2753,8 @@ sub handle_programs ()
                                       XLINK    => $xlink,
                                       VERBOSE  => $vlink,
                                       DIRSTAMP => $dirstamp,
-                                      EXEEXT   => '$(EXEEXT)');
+                                      EXEEXT   => '$(EXEEXT)',
+                                      LINKMAGIC => $linkmagic);
 
       if ($seen_libobjs || $seen_global_libobjs)
 	{
@@ -3053,6 +3056,8 @@ sub handle_ltlibraries ()
       my($xlink, $vlink) = define_per_target_linker_variable ($linker, $xlib);
       $vlink = verbose_flag ($vlink || 'GEN');
 
+      my $linkmagic = derive_linkmagic ($xlink);
+
       my $rpathvar = "am_${xlib}_rpath";
       my $rpath = "\$($rpathvar)";
       foreach my $rcond ($instconds{$onelib}->conds)
@@ -3101,6 +3106,7 @@ sub handle_ltlibraries ()
                                       XLTLIBRARY => $xlib,
                                       RPATH      => $rpath,
                                       XLINK      => $xlink,
+                                      LINKMAGIC  => $linkmagic,
                                       VERBOSE    => $vlink,
                                       DIRSTAMP   => $dirstamp);
       if ($seen_libobjs)
@@ -3118,6 +3124,45 @@ sub handle_ltlibraries ()
 	       . "archiver requires 'AM_PROG_AR' in '$configure_ac'")
 	}
     }
+}
+
+
+# Starlink-specific: the link-magic variable for a link with mixed languages.
+sub derive_linkmagic ($)
+{
+  # Determine any link magic required.  Return a $(lang_lang_linker_MAGIC)
+  # variable or blank.
+  my ($xlink) = @_;
+  my $linkmagic = '';
+
+  if ($xlink ne 'LINK' && $xlink ne 'ALINK')
+    {
+      # We're about to use a non-C linker.  Do we need any other
+      # linking magic?  In the case of C and Fortran on the Mac,
+      # yes we do.  The following outputs the hooks which allow us to
+      # handle this case, but is quite general in fact.
+      # Make a sorted list of all the
+      # languages uses, and IF there's more than one, make a
+      # variable lang_lang_..._$link_MAGIC (eg C_FC_FCLINK_MAGIC)
+      # and include this in the generated link line.  Only
+      # include those languages which have a linker, thus
+      # excluding languages like `header' which present no link
+      # problems at all.  After this, it is up to the configure.ac
+      # to sort out which, if any, of the ..._MAGIC variables it
+      # needs to define.
+      my @langlist = sort map { my $l = $languages{$extension_map{$_}};
+                                $l->linker ? $l->name : () }
+                                keys %extension_seen;
+
+      if ($#langlist > 0)
+        {
+          $linkmagic = '$('
+            . uc(join('_', @langlist) . '_' . $xlink . '_magic')
+            . ')';
+        }
+    }
+
+  return $linkmagic;
 }
 
 # See if any _SOURCES variable were misspelled.

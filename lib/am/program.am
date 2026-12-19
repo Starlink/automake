@@ -20,5 +20,6 @@
 ## you're using an incremental linker.  Maybe we should think twice?
 ## Or maybe not... sadly, incremental linkers are rarer than losing
 ## systems.
+## Starlink-specific: %LINKMAGIC% adds the link options for mixed languages.
 	$(AM_JOBSERVER)@rm -f %PROGRAM%%EXEEXT%
-	$(AM_JOBSERVER)%VERBOSE%$(%XLINK%) $(%XPROGRAM%_OBJECTS) $(%XPROGRAM%_LDADD) $(LIBS)
+	$(AM_JOBSERVER)%VERBOSE%$(%XLINK%) $(%XPROGRAM%_OBJECTS) $(%XPROGRAM%_LDADD) $(LIBS) %LINKMAGIC%
