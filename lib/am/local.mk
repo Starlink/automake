@@ -53,6 +53,7 @@ dist_am_DATA = \
   %D%/python.am \
   %D%/remake-hdr.am \
   %D%/scripts.am \
+  %D%/starlink.am \
   %D%/subdirs.am \
   %D%/tags.am \
   %D%/texi-vers.am \
