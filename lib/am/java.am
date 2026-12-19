@@ -55,7 +55,11 @@ install-%DIR%JAVA: class%NDIR%.stamp
 	$(MKDIR_P) "$(DESTDIR)$(%NDIR%dir)"; \
 	set x *.class; shift; test "$$1" != "*.class" || exit 0; \
 	echo " $(INSTALL_DATA)" "$$@" "'$(DESTDIR)$(%NDIR%dir)/$$p'"; \
-	$(INSTALL_DATA) "$$@" "$(DESTDIR)$(%NDIR%dir)"
+## Starlink-specific: record installed files in the install manifest.
+	$(INSTALL_DATA) "$$@" "$(DESTDIR)$(%NDIR%dir)" || exit $$?; \
+	for p in $$@; do \
+	  $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)/$$p" || :; \
+	done
 endif %?INSTALL%
 
 

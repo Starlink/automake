@@ -53,6 +53,8 @@ if %?BASE%
 ## Don't perform translation, since script name is important.
 	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(%NDIR%dir)'"; \
 	  $(INSTALL_DATA) $$files "$(DESTDIR)$(%NDIR%dir)" || exit $$?; \
+## Starlink-specific: record installed files in the install manifest.
+	  $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)/$$d" || :; \
 	done || exit $$?; \
 ## Byte-compile must be done at install time, since file times are
 ## encoded in the actual files.
@@ -79,6 +81,8 @@ else !%?BASE%
 ## Don't perform translation, since script name is important.
 	    echo " $(INSTALL_DATA) $$xfiles '$(DESTDIR)$(%NDIR%dir)/$$dir'"; \
 	    $(INSTALL_DATA) $$xfiles "$(DESTDIR)$(%NDIR%dir)/$$dir" || exit $$?; }; \
+## Starlink-specific: record installed files in the install manifest.
+	    $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)/$$d" || :; }; \
 	done; \
 ## Byte-compile must be done at install time, since file times are
 ## encoded in the actual files.

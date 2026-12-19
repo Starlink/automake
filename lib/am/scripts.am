@@ -66,6 +66,10 @@ install-%DIR%SCRIPTS: $(%DIR%_SCRIPTS)
 	     test -z "$$files" || { \
 	       echo " $(INSTALL_SCRIPT) $$files '$(DESTDIR)$(%NDIR%dir)$$dir'"; \
 	       $(INSTALL_SCRIPT) $$files "$(DESTDIR)$(%NDIR%dir)$$dir" || exit $$?; \
+## Starlink-specific: record installed files in the install manifest.
+	       for f in $$files; do \
+	           $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)$$dir/$$f" || :; \
+	       done; \
 	     } \
 ?!BASE?	  ;; esac \
 	; done
