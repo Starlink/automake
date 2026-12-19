@@ -104,6 +104,7 @@ if %?TRANS_MANS%
 	  if test "$$base" = "$$inst"; then list="$$list $$file"; else \
 	    echo " $(INSTALL_DATA) '$$file' '$(DESTDIR)$(man%SECTION%dir)/$$inst'"; \
 	    $(INSTALL_DATA) "$$file" "$(DESTDIR)$(man%SECTION%dir)/$$inst" || exit $$?; \
+	   $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(man%SECTION%dir)/$$inst" || :; \
 	  fi; \
 	done; \
 	for i in $$list; do echo "$$i"; done | $(am__base_list) | \
@@ -111,6 +112,9 @@ if %?TRANS_MANS%
 	  test -z "$$files" || { \
 	    echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(man%SECTION%dir)'"; \
 	    $(INSTALL_DATA) $$files "$(DESTDIR)$(man%SECTION%dir)" || exit $$?; }; \
+	    for f in $$files; do \
+	      $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(man%SECTION%dir)/$$f" || :; \
+            done \
 	done; }
 endif %?TRANS_MANS%
 

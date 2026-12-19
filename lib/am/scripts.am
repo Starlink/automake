@@ -66,9 +66,12 @@ install-%DIR%SCRIPTS: $(%DIR%_SCRIPTS)
 	     test -z "$$files" || { \
 	       echo " $(INSTALL_SCRIPT) $$files '$(DESTDIR)$(%NDIR%dir)$$dir'"; \
 	       $(INSTALL_SCRIPT) $$files "$(DESTDIR)$(%NDIR%dir)$$dir" || exit $$?; \
+	       for f in $$files; do \
+	           $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)$$dir/$$f" || :; \
+	       done; \
 	     } \
 ?!BASE?	  ;; esac \
-	; done
+	done
 endif %?INSTALL%
 
 

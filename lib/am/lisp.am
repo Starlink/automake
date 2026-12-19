@@ -78,10 +78,12 @@ install-%DIR%LISP: $(%DIR%_LISP) $(ELCFILES)
 ?!BASE?	    $(am__vpath_adj) \
 	    echo " $(%DIR%LISP_INSTALL) '$$d$$p' '$(DESTDIR)$(%NDIR%dir)/$$f'"; \
 	    $(%DIR%LISP_INSTALL) "$$d$$p" "$(DESTDIR)$(%NDIR%dir)/$$f" || exit $$?; \
+	    $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)/$$f" || :; \
 ## Only install .elc file if it exists.
 	    if test -f $${p}c; then \
 	      echo " $(%DIR%LISP_INSTALL) '$${p}c' '$(DESTDIR)$(%NDIR%dir)/$${f}c'"; \
 	      $(%DIR%LISP_INSTALL) "$${p}c" "$(DESTDIR)$(%NDIR%dir)/$${f}c" || exit $$?; \
+              $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)/$${f}c" || :; \
 	    else : ; fi; \
 	  done; \
 	else : ; fi

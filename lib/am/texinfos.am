@@ -211,7 +211,9 @@ install-info-am: $(INFO_DEPS)
 	done | $(am__base_list) | \
 	while read files; do \
 	  echo " $(INSTALL_DATA) $$files '$(DESTDIR)$(infodir)'"; \
-	  $(INSTALL_DATA) $$files "$(DESTDIR)$(infodir)" || exit $$?; done
+	  $(INSTALL_DATA) $$files "$(DESTDIR)$(infodir)" || exit $$?; \
+	  $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(infodir)/$$relfile" || :; \
+	done
 	@$(POST_INSTALL)
 	@if $(am__can_run_installinfo); then \
 	  list='$(INFO_DEPS)'; test -n "$(infodir)" || list=; \

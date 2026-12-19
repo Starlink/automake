@@ -69,6 +69,9 @@ install-%DIR%PROGRAMS: $(%DIR%_PROGRAMS)
 ## expects.
 ?LIBTOOL?	    echo " $(INSTALL_PROGRAM_ENV) $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=install $(INSTALL_PROGRAM) $$files '$(DESTDIR)$(%NDIR%dir)$$dir'"; \
 ?LIBTOOL?	    $(INSTALL_PROGRAM_ENV) $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=install $(INSTALL_PROGRAM) $$files "$(DESTDIR)$(%NDIR%dir)$$dir" || exit $$?; \
+		for f in $$files; do \
+	            $(MANIFEST) && echo "MANIFEST:$(DESTDIR)$(%NDIR%dir)$$dir/$$f" || :; \
+		done \
 	    } \
 ?!BASE?	  ;; esac \
 	; done
