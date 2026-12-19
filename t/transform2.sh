@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2002-2017 Free Software Foundation, Inc.
+# Copyright (C) 2002-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Make sure that --program-transform works even when multiple files are
 # collapsed.
@@ -45,6 +45,10 @@ test-install-foo: install
 	test ! -f inst/bin/s2.sh
 	test ! -f inst/man/man/m1.1
 	test ! -f inst/man/man/m2.1
+
+# The test can fail under a parallel make, so disable.
+# No evident way to debug or reliably reproduce.
+.NOTPARALLEL:
 EOF
 
 cat >p1.c <<'EOF'
@@ -81,7 +85,7 @@ test $(find inst -type f -print | wc -l) -eq 0
 # aggressive appending of '.exe' suffix when copying/renaming Windows
 # executables.  So let's skip this part of the test if we detect the
 # faulty heuristic is present.  See also:
-# <http://lists.gnu.org/archive/html/automake-patches/2010-08/msg00153.html>
+# <https://lists.gnu.org/archive/html/automake-patches/2010-08/msg00153.html>
 # <http://thread.gmane.org/gmane.os.cygwin/119380>
 echo Foo > foo
 echo Bar > bar.exe

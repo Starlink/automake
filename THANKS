@@ -1,6 +1,9 @@
-Automake was originally written by David J. MacKenzie <djm@uunet.uu.net>.
-It would not be what it is today without the invaluable help of these
-people:
+These people have contributed to GNU Automake.  Some have reported problems,
+others have contributed improvements to the documentation and actual code.
+The particular contributions are described in the version control logs and
+ChangeLog files.  If your name has been left out, if you'd rather not be
+listed, or if you'd prefer a different address be used, please send a
+note to the bug-automake@gnu.org
 
 Adam J. Richter                 adam@yggdrasil.com
 Adam Mercer                     ramercer@gmail.com
@@ -11,13 +14,16 @@ Akim Demaille                   akim@gnu.org
 Alan Modra                      amodra@bigpond.net.au
 Alex Hornby                     alex@anvil.co.uk
 Alex Unleashed                  unledev@gmail.com
+Alex Vong                       alexvong1995@gmail.com
 Alexander Mai                   st002279@hrzpub.tu-darmstadt.de
 Alexander Martens               alexander.martens@gtd.es
-Alexander V. Lukyanov           lav@yars.free.net
+Alexander Neumann               neumann@imt.uni-luebeck.de
 Alexander Turbov                zaufi@sendmail.ru
+Alexander V. Lukyanov           lav@yars.free.net
 Alexandre Duret-Lutz            duret_g@epita.fr
 Alexey Mahotkin                 alexm@hsys.msk.ru
 Alfred M. Szmidt                ams@gnu.org
+Allison Karlitskaya             allison.karlitskaya@redhat.com
 Andrea Urbani                   matfanjol@mail.com
 Andreas Bergmeier               lcid-fire@gmx.net
 Andreas Buening                 andreas.buening@nexgo.de
@@ -37,7 +43,7 @@ Arto C. Nirkko                  anirkko@insel.ch
 Assar Westerlund                assar@sics.se
 Axel Belinfante                 Axel.Belinfante@cs.utwente.nl
 Bas Wijnen                      shevek@fmf.nl
-Ben Pfaff                       blp@cs.standford.edu
+Ben Pfaff                       blp@cs.stanford.edu
 Benoit Sigoure                  tsuna@lrde.epita.fr
 Bernard Giroud                  bernard.giroud@creditlyonnais.ch
 Bernard Urban                   Bernard.Urban@meteo.fr
@@ -50,6 +56,7 @@ Bob Friesenhahn                 bfriesen@simple.dallas.tx.us
 Bob Proulx                      rwp@hprwp.fc.hp.com
 Bob Rossi                       bob@brasko.net
 Bobby Jack                      bobbykjack@yahoo.co.uk
+Bogdan                          bogdro_rep@gmx.us
 Boris Kolpackov                 boris@codesynthesis.com
 Braden N. McDaniel              braden@endoframe.com
 Brandon Black                   blblack@gmail.com
@@ -60,6 +67,7 @@ Brian Gough                     bjg@network-theory.co.uk
 Brian Jones                     cbj@nortel.net
 Bruce Korb                      bkorb@gnu.org
 Bruno Haible                    haible@ilog.fr
+Carnë Draug                     carandraug+dev@gmail.com
 Carsten Lohrke                  carlo@gentoo.org
 Charles Wilson                  cwilson@ece.gatech.edu
 Chris Hoogendyk                 hoogendyk@bio.umass.edu
@@ -70,6 +78,8 @@ Christina Gratorp               christina.gratorp@gmail.com
 Claudio Fontana                 sick_soul@yahoo.it
 Clifford Wolf                   clifford@clifford.at
 Colin Watson                    cjwatson@ubuntu.com
+Collin Funk                     collin.funk1@gmail.com
+Colomban Wendling               lists.ban@herbesfolles.org
 Dagobert Michelsen              dam@opencsw.org
 Daiki Ueno                      ueno@unixuser.org
 Dalibor Topic                   robilad@kaffe.org
@@ -77,7 +87,6 @@ danbp                           danpb@nospam.postmaster.co.uk
 Daniel Jacobowitz               drow@false.org
 Daniel Kahn Gillmor             dkg@fifthhorseman.net
 Daniel Richard G.               skunk@iskunk.org
-Debarshi Ray                    rishi@gnu.org
 Dave Brolley                    brolley@redhat.com
 Dave Goodell                    goodell@mcs.anl.gov
 Dave Hart                       davehart@gmail.com
@@ -87,10 +96,12 @@ David A. Swierczek              swiercze@mr.med.ge.com
 David A. Wheeler                dwheeler@dwheeler.com
 David Byron                     dbyron@dbyron.com
 David Fang                      fang@csl.cornell.edu
-Davyd Madeley                   davyd@fugro-fsi.com.au
 David Pashley                   david@davidpashley.com
+David Wohlferd                  dw@limegreensocks.com
 David Zaroski                   cz253@cleveland.Freenet.Edu
+Davyd Madeley                   davyd@fugro-fsi.com.au
 Dean Povey                      dpovey@wedgetail.com
+Debarshi Ray                    rishi@gnu.org
 Dennis J. Linse                 Dennis.J.Linse@SAIC.com
 Dennis Schridde                 devurandom@gmx.net
 Derek R. Price                  derek.price@openavenue.com
@@ -100,6 +111,8 @@ Diego Elio Pettenò              flameeyes@flameeyes.eu
 Dieter Baron                    dillo@stieltjes.smc.univie.ac.at
 Dieter Jurzitza                 DJurzitza@harmanbecker.com
 Дилян Палаузов                  dilyan.palauzov@aegee.org
+Dimitri Papadopoulos            dimitri.papadopoulos@gmail.com
+Dirk Mueller                    josef.moellers@suse.com
 Dmitry Mikhin                   dmitrym@acres.com.au
 Dmitry V. Levin                 ldv@altlinux.org
 Doug Evans                      devans@cygnus.com
@@ -111,8 +124,10 @@ Elmar Hoffmann                  elho@elho.net
 Elrond                          Elrond@Wunder-Nett.org
 Enrico Scholz                   enrico.scholz@informatik.tu-chemnitz.de
 Erez Zadok                      ezk@cs.columbia.edu
+Eric Bavier                     bavier@cray.com
 Eric Blake                      eblake@redhat.com
 Eric Dorland                    eric@debian.org
+Eric Gallager                   egall@gwmail.gwu.edu
 Eric Magnien                    emagnien@club-internet.fr
 Eric Siegerman                  erics_97@pobox.com
 Eric Sunshine                   sunshine@sunshineco.com
@@ -123,11 +138,14 @@ Ezra Peisach                    epeisach@MED-XTAL.BU.EDU
 Fabian Alenius                  fabian.alenius@gmail.com
 Federico Simoncelli             fsimonce@redhat.com
 Felix Salfelder                 felix@salfelder.org
+Felix Yan                       felixonmars@archlinux.org
 Flavien Astraud                 flav42@yahoo.fr
 Florian Briegel                 briegel@zone42.de
 Francesco Salvestrini           salvestrini@gmail.com
+Francis Dupont                  Francis.Dupont@fdupont.fr
 François Pinard                 pinard@iro.umontreal.ca
 Fred Fish                       fnf@ninemoons.com
+Frédéric Bérat                fberat@redhat.com
 Ganesan Rajagopal               rganesan@novell.com
 Garrett D'Amore                 garrett@qualcomm.com
 Garth Corral                    garthc@inktomi.com
@@ -155,27 +173,30 @@ Henrik Frystyk Nielsen          frystyk@w3.org
 Hib Eris                        hib@hiberis.nl
 Hilko Bengen                    bengen@debian.org
 Holger Hans Peter Freyther      holger@freyther.de
+Hongxu Jia                      hongxu.jia@windriver.com
 Ian Lance Taylor                ian@cygnus.com
 Ignacy Gawedzki                 i@lri.fr
 Илья Н. Голубев                 gin@mo.msk.ru
 Imacat                          imacat@mail.imacat.idv.tw
+Ineiev                          ineiev@gnu.org
 Infirit                         infirit@gmail.com
 Inoue                           inoue@ainet.or.jp
 Jack Kelly                      jack@jackkelly.name
+Jacob Bachmeyer                 jcb@gnu.org
 James Amundson                  amundson@users.sourceforge.net
 James Bostock                   james.bostock@gmail.com
 James Henstridge                james@daa.com.au
 James R. Van Zandt              jrv@vanzandt.mv.com
 James Youngman                  jay@gnu.org
-Jan Engelhardt                  jengelh@medozas.de
+Jan Engelhardt                  jengelh@inai.de
 Janos Farkas                    chexum@shadow.banki.hu
 Jared Davis                     abiword@aiksaurus.com
 Jason DeVinney                  jasondevinney@gmail.com
 Jason Duell                     jcduell@lbl.gov
 Jason Molenda                   crash@cygnus.co.jp
 Javier Jardón                   jjardon@gnome.org
-Jeff Bailey                     Jbailey@phn.ca
 Jeff A. Daily                   jeff.daily@pnl.gov
+Jeff Bailey                     Jbailey@phn.ca
 Jeff Garzik                     jgarzik@pobox.com
 Jeff Squyres                    jsquyres@lam-mpi.org
 Jens Elkner                     elkner@imsgroup.de
@@ -192,24 +213,28 @@ Joel N. Weber II                nemo@koa.iolani.honolulu.hi.us
 Joerg-Martin Schwarz            jms@jms.prima.ruhr.de
 Johan Dahlin                    jdahlin@async.com.br
 Johan Danielsson                joda@pdc.kth.se
+Johan Kristensen                johankristensen@gmail.com
 Johannes Nicolai                johannes.nicolai@student.hpi.uni-potsdam.de
 John Calcote                    john.calcote@gmail.com
 John F Trudeau                  JohnTrudeau@firsthealth.com
 John Pierce                     hawkfan@pyrotechnics.com
-John Ratliff                    autoconf@technoplaza.net
 John R. Cary                    cary@txcorp.com
+John Ratliff                    autoconf@technoplaza.net
 John W. Coomes                  jcoomes@eng.Sun.COM
 Jonathan L Peyton               jonathan.l.peyton@intel.com
 Jonathan Nieder                 jrnieder@gmail.com
+Jose E. Marchesi                jemarch@gnu.org
 Joseph S. Myers                 joseph@codesourcery.com
 Josh MacDonald                  jmacd@cs.berkeley.edu
 Joshua Cowan                    jcowan@jcowan.reslife.okstate.edu
+Joshua Root                     jmr@macports.org
 js pendry                       js.pendry@msdw.com
 Juergen A. Erhard               jae@laden.ilk.de
 Juergen Keil                    jk@tools.de
 Juergen Leising                 juergen.leising@gmx.de
 Julien Sopena                   julien.sopena@lip6.fr
 Jürg Billeter                   j@bitron.ch
+Kamila Szewczyk                 szewczyk@cs.uni-saarland.de
 Karl Berry                      kb@cs.umb.edu
 Karl Heuer                      kwzh@gnu.org
 Kelley Cook                     kcook@gcc.gnu.org
@@ -229,17 +254,20 @@ Lars J. Aas                     larsa@sim.no
 Laurent Morichetti              laurentm@cup.hp.com
 Leo Davis                       ldavis@fonix.com
 Leonardo Boiko                  leoboiko@conectiva.com.br
+Libor Bukata                    libor.bukata@oracle.com
 Loulou Pouchet                  loulou@lrde.epita.fr
 Ludovic Courtès                 ludo@gnu.org
+Lukas Fleischer                 lfleischer@lfos.de
+Łukasz Stelmach              stlman@poczta.fm
 Luo Yi                          luoyi.ly@gmail.com
 Maciej Stachowiak               mstachow@mit.edu
 Maciej W. Rozycki               macro@ds2.pg.gda.pl
 Manu Rouat                      emmanuel.rouat@wanadoo.fr
 Marc Herbert                    marc.herbert@intel.com
+Marc-Antoine Perennou           Marc-Antoine@Perennou.com
 Marcus Brinkmann                Marcus.Brinkmann@ruhr-uni-bochum.de
 Marcus G. Daniels               mgd@ute.santafe.edu
 Marius Vollmer                  mvo@zagadka.ping.de
-Marc-Antoine Perennou           Marc-Antoine@Perennou.com
 Mark D. Baushke                 mdb@cvshome.org
 Mark Eichin                     eichin@cygnus.com
 Mark Elbrecht                   snowball3@bigfoot.com
@@ -255,6 +283,7 @@ Martin Waitz                    tali@admingilde.org
 Mathias Doreille                doreille@smr.ch
 Mathias Froehlich               M.Froehlich@science-computing.de
 Mathias Hasselmann              mathias.hasselmann@gmx.de
+Mathieu Lirzin                  mthl@gnu.org
 Matt Burgess                    matthew@linuxfromscratch.org
 Matt Leach                      mleach@cygnus.com
 Matthew D. Langston             langston@SLAC.Stanford.EDU
@@ -271,6 +300,7 @@ Michael Daniels                 mdaniels@rim.com
 Michael Hofmann                 mhofma@googlemail.com
 Michael Ploujnikov              ploujj@gmail.com
 Michael Zucchi                  notzed@gmail.com
+Michał Górny                    mgorny@gentoo.org
 Michel de Ruiter                mdruiter@cs.vu.nl
 Mike Castle                     dalgoda@ix.netcom.com
 Mike Frysinger                  vapier@gentoo.org
@@ -279,6 +309,7 @@ Miles Bader                     miles@ccs.mt.nec.co.jp
 Miloslav Trmac                  trmac@popelka.ms.mff.cuni.cz
 Miodrag Vallat                  miodrag@ifrance.com
 Mirko Streckenbach              strecken@infosun.fmi.uni-passau.de
+Miro Hroncok                    miro@hroncok.cz
 Miroslaw Dobrzanski-Neumann     mne@mosaic-ag.com
 Morten Eriksen                  mortene@sim.no
 Motoyuki Kasahara               m-kasahr@sra.co.jp
@@ -286,6 +317,8 @@ Nathanael Nerode                neroden@twcny.rr.com
 Nelson H. F. Beebe              beebe@math.utah.edu
 Nicholas Wourms                 nwourms@netscape.net
 Nick Bowler                     nbowler@elliptictech.com
+Nick Brown                      brownn@brocade.com
+Nick Gasson                     nick@nickg.me.uk
 Nicola Fontana                  ntd@entidi.it
 Nicolas Joly                    njoly@pasteur.fr
 Nicolas Thiery                  nthiery@Icare.mines.edu
@@ -311,6 +344,7 @@ Paul Eggert                     eggert@twinsun.com
 Paul Jarc                       prj@po.cwru.edu
 Paul Lunau                      temp@lunau.me.uk
 Paul Martinolich                martinol@datasync.com
+Paul Osmialowski                pawel.osmialowski@arm.com
 Paul Thomas                     PTHOMAS@novell.com
 Pavel Raiskup                   praiskup@redhat.com
 Pavel Roskin                    pavel_roskin@geocities.com
@@ -338,8 +372,8 @@ Philip S Tellis                 philip@ncst.ernet.in
 Philipp A. Hartmann             philipp.hartmann@offis.de
 Пухальский Юрий Андреевич       pooh@cryptopro.ru
 Quentin Glidic                  sardemff7+gnu@sardemff7.net
-Rainer Orth                     ro@techfak.uni-bielefeld.de
 Rafael Laboissiere              laboissiere@psy.mpg.de
+Rainer Orth                     ro@techfak.uni-bielefeld.de
 Rainer Tammer                   tammer@tammer.net
 Raja R Harinath                 harinath@cs.umn.edu
 Ralf Corsepius                  ralf.corsepius@gmail.com
@@ -351,12 +385,16 @@ Reuben Thomas                   rrt@sc3d.org
 Rich Wales                      richw@webcom.com
 Richard Boulton                 richard@tartarus.org
 Richard Dawe                    rich@phekda.freeserve.co.uk
+Richard Hansen                  rhansen@rhansen.org
+Richard Hopkins                 emacs@unbit.co.uk
 Richard W.M. Jones              rjones@redhat.com
 Rob Savoye                      rob@cygnus.com
 Robert Bihlmeyer                robbe@orcus.priv.at
 Robert Boehne                   rboehne@ricardo-us.com
 Robert Collins                  robert.collins@itdomain.com.au
+Robert Menteer                  reetnem@mac.com
 Robert Swafford                 robert.swafford@l-3com.com
+Robert Wanamaker                rlw@nycap.rr.com
 Roberto Bagnara                 bagnara@cs.unipr.it
 Roman Fietze                    roman.fietze@telemotive.de
 Ronald Copley                   ronald.copley@gmail.com
@@ -369,6 +407,8 @@ Ryan T. Sammartino              ryants@shaw.ca
 Sam Hocevar                     sam@zoy.org
 Sam Sirlin                      sam@kalessin.jpl.nasa.gov
 Sam Steingold                   sds@gnu.org
+Samuel Tardieu                  sam@rfc1149.net
+Samy Mahmoudi                   samy.mahmoudi@gmail.com
 Sander Niemeijer                niemeijer@science-and-technology.nl
 Santiago Vila                   sanvila@unex.es
 Scott James Remnant             scott@netsplit.com
@@ -377,15 +417,15 @@ Sergey Poznyakoff               gray@gnu.org.ua
 Sergey Vlasov                   vsu@mivlgu.murom.ru
 Seth Alves                      alves@hungry.com
 Shannon L. Brown                slbrow@sandia.gov
-Shuhei Amakawa                  sa264@cam.ac.uk
 Shigio Yamaguchi                shigio@tamacom.com
+Shuhei Amakawa                  sa264@cam.ac.uk
 Simon Josefsson                 jas@extundo.com
 Simon Richter                   sjr@debian.org
 Stefan Nordhausen               nordhaus@informatik.hu-berlin.de
 Stefano Lattarini               stefano.lattarini@gmail.com
 Stepan Kasal                    kasal@math.cas.cz
-Steve M. Robbins                steve@nyongwa.montreal.qc.ca
 Steve Goetze                    goetze@dovetail.com
+Steve M. Robbins                steve@nyongwa.montreal.qc.ca
 Steven Drake                    sbd@NetBSD.org
 Steven G. Johnson               stevenj@alum.mit.edu
 Sven Verdoolaege                skimo@kotnet.org
@@ -402,7 +442,6 @@ Thomas Klausner                 tk@giga.or.at
 Thomas Morgan                   tmorgan@pobox.com
 Thomas Schwinge                 tschwinge@gnu.org
 Thomas Tanner                   tanner@ffii.org
-Toralf Förster                  toralf.foerster@gmx.de
 Tim Goodwin                     tjg@star.le.ac.uk
 Tim Landscheidt                 tim@tim-landscheidt.de
 Tim Mooney                      mooney@dogbert.cc.ndsu.NoDak.edu
@@ -410,9 +449,10 @@ Tim Retout                      diocles@debian.org
 Tim Rice                        tim@multitalents.net
 Tim Van Holder                  tim.van.holder@pandora.be
 Tobias Hansen                   thansen@debian.org
-Toshio Kuratomi                 toshio@tiki-lounge.com
 Tom Epperly                     tepperly@llnl.gov
 Tom Rini                        tom_rini@mentor.com
+Toralf Förster                  toralf.foerster@gmx.de
+Toshio Kuratomi                 toshio@tiki-lounge.com
 Ulrich Drepper                  drepper@gnu.ai.mit.edu
 Ulrich Eckhardt                 eckhardt@satorlaser.com
 Václav Haisman                  V.Haisman@sh.cvut.cz
@@ -430,7 +470,8 @@ William Pursell                 bill.pursell@gmail.com
 William S Fulton                wsf@fultondesigns.co.uk
 Yann Droneaud                   ydroneaud@meuh.eu.org
 Younes Younes                   younes@cs.tu-berlin.de
-Zack Weinberg                   zackw@panix.com
+Yves Orton                      demerphq@gmail.com
+Zack Weinberg                   zack@owlfolio.org
 Zbigniew Jędrzejewski-Szmek     zbyszek@in.waw.pl
 Zoltan Rado                     z.rado@chello.hu
 

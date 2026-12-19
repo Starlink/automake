@@ -1,10 +1,10 @@
 # Maintainer makefile rules for Automake.
 #
-# Copyright (C) 1995-2017 Free Software Foundation, Inc.
+# Copyright (C) 1995-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -13,7 +13,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Avoid CDPATH issues.
 unexport CDPATH
@@ -26,13 +26,12 @@ WGET = wget
 # --------------------------------------------------------- #
 
 gitlog_to_changelog_command = $(PERL) $(srcdir)/lib/gitlog-to-changelog
-gitlog_to_changelog_fixes = $(srcdir)/.git-log-fix
-gitlog_to_changelog_options = --amend=$(gitlog_to_changelog_fixes) \
-                              --since='2011-12-28 00:00:00' \
-                              --no-cluster --format '%s%n%n%b'
+gitlog_to_changelog_options = \
+  --srcdir=$(srcdir) \
+  --since='2011-12-28 00:00:00' \
+  --no-cluster --format '%s%n%n%b'
 
 EXTRA_DIST += lib/gitlog-to-changelog
-EXTRA_DIST += $(gitlog_to_changelog_fixes)
 
 # When executed from a git checkout, generate the ChangeLog from the git
 # history.  When executed from an extracted distribution tarball, just
@@ -109,14 +108,23 @@ EXTRA_DIST += lib/gnupload
 
 # First component of a version number (mandatory).
 rx-0 = ^[1-9][0-9]*
-# Later components of a version number (optional).
-rx-1 = \.[0-9][0-9]*
+#
+# Minor component of a version number (omitted only for a major
+# release): .1, .10, etc. Assume we won't go beyond .99.
+rx-1 = \.[0-9]{1,2}
+#
+# Micro component of a version number (optional):
+# Either a single digit 0-9, or multiple digits starting with 0-8.
+# Multiple digits starting with 9 (.90, etc.) are for test releases.
+rx-2 = \.([0-9]|[0-8][0-9]+)
+#
 # Used in recipes to decide which kind of release we are.
 stable_major_version_rx = $(rx-0)\.0$$
 stable_minor_version_rx = $(rx-0)$(rx-1)$$
-stable_micro_version_rx = $(rx-0)$(rx-1)$(rx-1)$$
-beta_version_rx = $(rx-0)($(rx-1)){1,2}[bdfhjlnprtvxz]$$
-alpha_version_rx  = $(rx-0)($(rx-1)){1,2}[acegikmoqsuwy]$$
+stable_micro_version_rx = $(rx-0)$(rx-1)$(rx-2)$$
+# The 9* is for pretests beyond the first five, e.g., .990, .992, ...
+beta_version_rx = $(rx-0)$(rx-1)\.99*[02468]$$
+alpha_version_rx  = $(rx-0)$(rx-1)\.99*[13579]$$
 match_version = echo "$(VERSION)" | $(EGREP) >/dev/null
 
 # Check that we don't have uncommitted or unstaged changes.
@@ -159,7 +167,14 @@ determine_release_type = \
     fi; \
   else \
     echo "$@: invalid version number '$(VERSION)'" >&2; \
-    exit 1; \
+    if test -n '$(strip $(DEVEL_SNAPSHOT))'; then \
+      echo "$@: continuing anyway since DEVEL_SNAPSHOT is set" >&2; \
+      release_type='Development snapshot'; \
+      announcement_type='development snapshot'; \
+      dest=alpha; \
+    else \
+      exit 1; \
+    fi; \
   fi
 
 # Help the debugging of $(determine_release_type) and related code.
@@ -171,11 +186,11 @@ print-release-type:
 git-tag-release: maintainer-check
 	@set -e -u; \
 	case '$(AM_TAG_DRYRUN)' in \
-	  ""|[nN]|[nN]o|NO) run="";; \
-	  *) run="echo Running:";; \
+	  ""|[nN]|[nN]o|NO) run=;; \
+	  *) run="echo Would run:";; \
 	esac; \
 	$(git_must_have_clean_workdir); \
-	$$run $(GIT) tag -s "v$(VERSION)" -m "$(PACKAGE) $(VERSION)"
+	set -x; $$run $(GIT) tag -s "v$(VERSION)" -m "$(PACKAGE) $(VERSION)"
 
 git-upload-release:
 	@# Check this is a version we can cut a release (either test
@@ -191,11 +206,13 @@ git-upload-release:
 	       exit 1; }
 	@# Build the distribution tarball(s).
 	$(MAKE) dist
-	@# Upload it to the correct FTP repository.
+	@# Upload it to the correct FTP repository.  Only stable releases
+	@# update the -latest archive and signature links.
 	@$(determine_release_type) \
+	  && { case $$dest in ftp) latest=--symlink-regex;; *) latest=;; esac; } \
 	  && dest=$$dest.gnu.org:automake \
-	  && echo "Will upload to $$dest: $(DIST_ARCHIVES)" \
-	  && $(srcdir)/lib/gnupload $(GNUPLOADFLAGS) --to $$dest \
+	  && echo "Uploading to $$dest: $(DIST_ARCHIVES)" \
+	  && set -x && $(srcdir)/lib/gnupload $(GNUPLOADFLAGS) $$latest --to $$dest \
 	                            $(DIST_ARCHIVES)
 
 .PHONY: print-release-type git-upload-release git-tag-release
@@ -279,91 +296,109 @@ compare-autodiffs: autodiffs
 #  Help writing the announcement for a release.  #
 # ---------------------------------------------- #
 
-PACKAGE_MAILINGLIST = automake@gnu.org
-
-announcement: DEVEL_SNAPSHOT = yes
-announcement: NEWS
-	$(AM_V_GEN): \
-	  && rm -f $@ $@-t \
-	  && $(determine_release_type) \
-	  && ftp_base="ftp://$$dest.gnu.org/gnu/$(PACKAGE)" \
-	  && X () { printf '%s\n' "$$*" >> $@-t; } \
-	  && X "We are pleased to announce the $(PACKAGE_NAME) $(VERSION)" \
-	       "$$announcement_type." \
-	  && X \
-	  && X "**TODO** Brief description of the release here." \
-	  && X \
-	  && X "**TODO** This description can span multiple paragraphs." \
-	  && X \
-	  && X "See below for the detailed list of changes since the" \
-	  && X "previous version, as summarized by the NEWS file." \
-	  && X \
-	  && X "Download here:" \
-	  && X \
-	  && X "  $$ftp_base/$(PACKAGE)-$(VERSION).tar.gz" \
-	  && X "  $$ftp_base/$(PACKAGE)-$(VERSION).tar.xz" \
-	  && X \
-	  && X "Please report bugs and problems to" \
-	       "<$(PACKAGE_BUGREPORT)>," \
-	  && X "and send general comments and feedback to" \
-	       "<$(PACKAGE_MAILINGLIST)>." \
-	  && X \
-	  && X "Thanks to everyone who has reported problems, contributed" \
-	  && X "patches, and helped testing Automake!" \
-	  && X \
-	  && X "-*-*-*-" \
-	  && X \
-	  && $(AWK) '\
-	        ($$0 ~ /^New in .*:/) { wait_for_end=1; } \
-		(/^~~~/ && wait_for_end) { print; exit(0) } \
-		{ print } \
-	     ' <$(srcdir)/NEWS >> $@-t \
-	  && mv -f $@-t $@
+# Generate a complete announcement from the tagged release and its archives.
+# These variables are exported rather than interpolated into shell commands.
+GPG ?= gpg
+OPENSSL ?= openssl
+# Use the source version even if the configured Makefile is out of date.
+announcement: override VERSION = $(shell sed -n '/^AC_INIT/s/^[^[]*\[[^[]*\[\([^]]*\)\].*/\1/p' $(srcdir)/configure.ac)
+announcement: export AM_ANNOUNCE_PREVIOUS = $(PREVIOUS_VERSION)
+announcement: export AM_ANNOUNCE_VERSION = $(VERSION)
+announcement: export AM_ANNOUNCE_KEY = $(GPG_KEY_ID)
+announcement: export AM_ANNOUNCE_INTRO = $(ANNOUNCEMENT_INTRO)
+announcement: export AM_ANNOUNCE_SRCDIR = $(srcdir)
+announcement: export AM_ANNOUNCE_ARCHIVES = $(DIST_ARCHIVES)
+announcement: export AM_ANNOUNCE_GIT = $(GIT)
+announcement: export AM_ANNOUNCE_GPG = $(GPG)
+announcement: export AM_ANNOUNCE_OPENSSL = $(OPENSSL)
+announcement: $(srcdir)/NEWS $(srcdir)/maintainer/announcement.pl
+	$(AM_V_GEN)$(determine_release_type) \
+	  && AM_ANNOUNCE_TYPE="$$announcement_type" \
+	     AM_ANNOUNCE_HOST="$$dest" \
+	     $(PERL) $(srcdir)/maintainer/announcement.pl
 .PHONY: announcement
 CLEANFILES += announcement
 
-# --------------------------------------------------------------------- #
-#  Synchronize third-party files that are committed in our repository.  #
-# --------------------------------------------------------------------- #
+# ------------------------------- #
+#  Synchronize third-party files  #
+# ------------------------------- #
+git_sv_host = git.savannah.gnu.org
+SV_GIT_CF = $(git_sv_host):/srv/git/config.git
+SV_GIT_GL = $(git_sv_host):/srv/git/gnulib.git
 
-# Git repositories on Savannah.
-git-sv-host = git.savannah.gnu.org
+FETCHFILES_CF = config.guess config.sub
+FETCHFILES_GL = \
+  build-aux/gendocs.sh \
+  build-aux/gitlog-to-changelog \
+  build-aux/gnupload \
+  build-aux/update-copyright \
+  doc/gendocs_template \
+  doc/INSTALL
 
-# Some repositories we sync files from.
-SV_GIT_CF = 'https://$(git-sv-host)/gitweb/?p=config.git;a=blob_plain;hb=HEAD;f='
-SV_GIT_GL = 'https://$(git-sv-host)/gitweb/?p=gnulib.git;a=blob_plain;hb=HEAD;f='
+# texinfo.tex is released independently of the Texinfo package.
+TEXINFO_TEX_URL = $(gnu_ftp)/texinfo/texinfo.tex
 
-# Files that we fetch and which we compare against.
-# Note that the 'lib/COPYING' file must still be synced by hand.
-FETCHFILES = \
-  $(SV_GIT_CF)config.guess \
-  $(SV_GIT_CF)config.sub \
-  $(SV_GIT_GL)build-aux/texinfo.tex \
-  $(SV_GIT_GL)build-aux/gendocs.sh \
-  $(SV_GIT_GL)build-aux/gitlog-to-changelog \
-  $(SV_GIT_GL)build-aux/gnupload \
-  $(SV_GIT_GL)build-aux/update-copyright \
-  $(SV_GIT_GL)doc/gendocs_template \
-  $(SV_GIT_GL)doc/INSTALL
+# Generate help2man from a released version without optional gettext support.
+HELP2MAN_VERSION = 1.49.3
+HELP2MAN_RELEASES_URL = $(gnu_ftp)/help2man/
+HELP2MAN_URL = $(HELP2MAN_RELEASES_URL)help2man-$(HELP2MAN_VERSION).tar.xz
 
-# Fetch the latest versions of few scripts and files we care about.
-# A retrieval failure or a copying failure usually mean serious problems,
-# so we'll just bail out if 'wget' or 'cp' fail.
+# Local files maintained by fetch, also excluded from update-copyright.
+FETCHFILES = $(addprefix lib/,$(notdir $(FETCHFILES_CF) $(FETCHFILES_GL))) \
+  lib/texinfo.tex doc/help2man
+
+# xxx: Update the top-level INSTALL in sync with lib/INSTALL as a special case.
 fetch:
 	$(AM_V_at)rm -rf Fetchdir
-	$(AM_V_at)mkdir Fetchdir
-	$(AM_V_GEN)set -e; \
+	$(AM_V_at)mkdir -p Fetchdir/upstream Fetchdir/lib Fetchdir/doc
+	$(AM_V_GEN)set -ex; \
+	$(GIT) archive --remote="$(SV_GIT_CF)" HEAD $(FETCHFILES_CF) \
+	  > Fetchdir/config.tar; \
+	$(GIT) archive --remote="$(SV_GIT_GL)" HEAD $(FETCHFILES_GL) \
+	  > Fetchdir/gnulib.tar; \
+	(cd Fetchdir/upstream && tar xf ../config.tar && tar xf ../gnulib.tar); \
 	if $(AM_V_P); then wget_opts=; else wget_opts=-nv; fi; \
-	for url in $(FETCHFILES); do \
-	   file=`printf '%s\n' "$$url" | sed 's|^.*/||; s|^.*=||'`; \
-	   $(WGET) $$wget_opts "$$url" -O Fetchdir/$$file || exit 1; \
-	   if cmp Fetchdir/$$file $(srcdir)/lib/$$file >/dev/null; then \
+	$(WGET) $$wget_opts "$(TEXINFO_TEX_URL)" -O Fetchdir/lib/texinfo.tex; \
+	$(WGET) $$wget_opts "$(HELP2MAN_URL)" -O Fetchdir/help2man.tar.xz; \
+	(cd Fetchdir && xz -dc help2man.tar.xz > help2man.tar \
+	  && tar xf help2man.tar help2man-$(HELP2MAN_VERSION)/help2man.PL); \
+	$(PERL) Fetchdir/help2man-$(HELP2MAN_VERSION)/help2man.PL --stdout \
+	  > Fetchdir/help2man.tmp; \
+	sed '1s|.*|#!/usr/bin/perl -w|' Fetchdir/help2man.tmp \
+	  > Fetchdir/doc/help2man; \
+	chmod +x Fetchdir/doc/help2man; \
+	for path in $(FETCHFILES_CF) $(FETCHFILES_GL); do \
+	   cp Fetchdir/upstream/$$path Fetchdir/lib/`basename "$$path"`; \
+	done; \
+	for file in $(FETCHFILES); do \
+	   if cmp Fetchdir/$$file $(srcdir)/$$file >/dev/null; then \
 	     : Nothing to do; \
 	   else \
 	     echo "$@: updating file $$file"; \
-	     cp Fetchdir/$$file $(srcdir)/lib/$$file || exit 1; \
+	     cp Fetchdir/$$file $(srcdir)/$$file; \
 	   fi; \
+	   test "$$file" != lib/INSTALL || cp Fetchdir/$$file $(srcdir)/INSTALL; \
 	done
+	$(AM_V_at)if $(WGET) -q --timeout=15 --tries=1 \
+	  "$(HELP2MAN_RELEASES_URL)" -O Fetchdir/help2man-index.html; then \
+	  if latest=`$(PERL) -Mversion -e ' \
+	    my $$pinned = version->parse("v" . shift); \
+	    local $$/; my $$index = <>; \
+	    my @versions = $$index =~ /href="help2man-([0-9]+(?:\.[0-9]+)+)\.tar\.xz"/g; \
+	    die "No help2man releases found\n" unless @versions; \
+	    my ($$latest) = sort { version->parse("v$$b") <=> version->parse("v$$a") } @versions; \
+	    print $$latest if version->parse("v$$latest") > $$pinned; \
+	  ' "$(HELP2MAN_VERSION)" Fetchdir/help2man-index.html`; then \
+	    if test -n "$$latest"; then \
+	      echo "$@: help2man $$latest is available (pinned: $(HELP2MAN_VERSION))."; \
+	      echo "Consider bumping HELP2MAN_VERSION in maintainer/maint.mk to $$latest."; \
+	    fi; \
+	  else \
+	    echo "$@: warning: could not determine the latest help2man release" >&2; \
+	  fi; \
+	else \
+	  echo "$@: warning: could not check for new help2man releases" >&2; \
+	fi
 	$(AM_V_at)rm -rf Fetchdir
 .PHONY: fetch
 
@@ -383,6 +418,11 @@ export CVS_RSH
 
 .PHONY: web-manual web-manual-update
 web-manual web-manual-update: t = $@.dir
+
+MANUAL_VERSION_HTML = \
+	<p>See the <a href="index-full.html">full version index</a> for the manual for other releases of Automake.</p>
+MANUAL_VERSION_HTML_PARENT = \
+	<p>See the <a href="../index-full.html">full version index</a> for the manual for other releases of Automake.</p>
 
 # Build manual in several formats.  Note to the recipe:
 # 1. The symlinking of automake.texi into the temporary directory is
@@ -422,14 +462,20 @@ web-manual-update:
 	$(AM_V_at)mkdir $t
 	$(AM_V_at)cd $t \
 	  && $(CVS) -z3 -d :ext:$(CVS_USER)@$(WEBCVS_ROOT)/$(PACKAGE) \
-	            co $(PACKAGE)
+	            co -l $(PACKAGE)/manual \
+	  && cd $(PACKAGE)/manual \
+	  && $(CVS) up html_node
 	@# According to the rsync manpage, "a trailing slash on the
 	@# source [...] avoids creating an additional directory
 	@# level at the destination".  So the trailing '/' after
 	@# '$(web_manual_dir)' below is intended.
 	$(AM_V_at)$(RSYNC) -avP $(web_manual_dir)/ $t/$(PACKAGE)/manual
+	$(AM_V_at)sed -i '/This page generated by the/i$(MANUAL_VERSION_HTML)\n' $t/$(PACKAGE)/manual/index.html
+	$(AM_V_at)$(RSYNC) -avP $(web_manual_dir)/ $t/$(PACKAGE)/manual/$(VERSION)
+	$(AM_V_at)sed -i '/This page generated by the/i$(MANUAL_VERSION_HTML_PARENT)\n' $t/$(PACKAGE)/manual/$(VERSION)/index.html
 	$(AM_V_GEN): \
 	  && cd $t/$(PACKAGE)/manual \
+	  && $(CVS) add $(VERSION) $(VERSION)/*/ \
 	  && new_files=`$(CVSU) --types='?'` \
 	  && new_files=`echo "$$new_files" | sed s/^..//` \
 	  && { test -z "$$new_files" || $(CVS) add -ko $$new_files; } \
@@ -444,9 +490,9 @@ clean-local: clean-web-manual
 
 EXTRA_DIST += lib/gendocs.sh lib/gendocs_template
 
-# ------------------------------------------------ #
-#  Update copyright years of all committed files.  #
-# ------------------------------------------------ #
+# --------------------------------------------------------- #
+#  Update copyright years of (almost) all committed files.  #
+# --------------------------------------------------------- #
 
 EXTRA_DIST += lib/update-copyright
 
@@ -458,7 +504,7 @@ update_copyright_env = \
 # not expected to have a copyright notice.
 files_without_copyright = \
   .autom4te.cfg \
-  .git-log-fix \
+  .dir-locals.el \
   .gitattributes \
   .gitignore \
   INSTALL \
@@ -474,7 +520,7 @@ files_without_copyright += lib/mkinstalldirs
 # This script has an MIT-style license
 files_without_copyright += lib/install-sh
 
-# The UPDATE_COPYRIGHT_YEAR environment variable is honoured by the
+# The UPDATE_COPYRIGHT_YEAR environment variable is honored by the
 # 'lib/update-copyright' script.
 .PHONY: update-copyright
 update-copyright:
@@ -488,13 +534,11 @@ update-copyright:
 	sed -i "/^RELEASE_YEAR=/s/=.*$$/=$$current_year/" \
 	  bootstrap configure.ac; \
 	excluded_re=`( \
-	  for url in $(FETCHFILES); do echo "$$url"; done \
-	    | sed -e 's!^.*/!!' -e 's!^.*=!!' -e 's!^!lib/!' \
-	  && for f in $(files_without_copyright); do echo $$f; done \
+	  for f in $(FETCHFILES) $(files_without_copyright); do echo $$f; done \
 	) | sed -e '$$!s,$$,|,' | tr -d '\012\015'`; \
 	$(GIT) ls-files \
 	  | grep -Ev '(^|/)README$$' \
-	  | grep -Ev '^PLANS(/|$$)' \
+	  | grep -Ev '^attic(/|$$)' \
 	  | grep -Ev "^($$excluded_re)$$" \
 	  | $(update_copyright_env) xargs $(srcdir)/lib/$@
 
@@ -502,7 +546,7 @@ update-copyright:
 #  Run the testsuite with the least supported autoconf version.  #
 # -------------------------------------------------------------- #
 
-gnu-ftp = http://ftp.gnu.org/gnu
+gnu_ftp = https://ftp.gnu.org/gnu
 
 # Various shorthands: version, name, package name, tarball name,
 # tarball location, installation directory.
@@ -517,7 +561,7 @@ fetch-minimal-autoconf: o = $(ac-l)
 fetch-minimal-autoconf:
 	$(AM_V_at)$(MKDIR_P) $(dir $o)
 	$(AM_V_at)rm -f $o $o-t
-	$(AM_V_GEN)$(WGET) -O $o-t $(gnu-ftp)/$(ac-n)/$(ac-t)
+	$(AM_V_GEN)$(WGET) -O $o-t $(gnu_ftp)/$(ac-n)/$(ac-t)
 	$(AM_V_at)chmod a-w $o-t && mv -f $o-t $o && ls -l $o
 .PHONY: fetch-minimal-autoconf
 
@@ -601,7 +645,7 @@ ALL_PACKAGES = \
 
 pkg-targets = check dist
 
-# Note: "ttp" stays for "Third Party Package".
+# Note: "ttp" stands for "Third Party Package".
 
 ttp-check ttp-check-all: do-clone = $(GIT) clone --verbose
 ttp-check: ttp-packages = $(FEW_PACKAGES)
@@ -625,7 +669,7 @@ ttp-check ttp-check-all: t/pkg-config-macros.log
 	    echo ========  BEGIN TTP $$p  =========; \
 	    echo; \
 	    set -x; \
-	    $(do-clone) git://$(git-sv-host)/$$p.git || exit 1; \
+	    $(do-clone) git://$(git_sv_host)/$$p.git || exit 1; \
 	    ( \
 	      cd $$p \
 	        && ls -l \

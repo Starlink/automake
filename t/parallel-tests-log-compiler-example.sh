@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2011-2017 Free Software Foundation, Inc.
+# Copyright (C) 2011-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Test the example of usage of generic and extension-specific
 # LOG_COMPILER and LOG_FLAGS given in the manual.
@@ -37,6 +37,7 @@ LOG_COMPILER = ./wrapper-script
 AM_LOG_FLAGS = -d
 END
 
+# intentionally reversed += operator to provoke warning; see below.
 echo 'my $a =+ 2; exit (0);' > foo.pl
 echo 'import sys; sys.exit(0);' > bar.py
 : > baz
@@ -54,7 +55,11 @@ $AUTOMAKE -a
 ./configure
 
 st=0
-$MAKE check || st=$?
+
+# Because we're intentionally generating a warning, we explicitly unset
+# PERL5OPT so that PERL5OPT=-Mwarnings=FATAL,all in the environment
+# won't cause a fatal error. See ../HACKING.
+PERL5OPT= $MAKE check || st=$?
 cat foo.log
 cat bar.log
 cat baz.log
