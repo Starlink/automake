@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2013-2017 Free Software Foundation, Inc.
+# Copyright (C) 2013-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Check support for no-dist-gzip with dist-shar.
 
@@ -43,5 +43,23 @@ $AUTOCONF
 ./configure
 $MAKE distcheck
 test -f $distdir.shar.gz
+
+# A failure of shar must not go unnoticed just because its output used
+# to be fed to gzip, which happily succeeded.  See automake bug#19614.
+
+mkdir bin
+echo '#!/bin/sh' > bin/shar
+echo 'echo "fake shar: cannot do that" >&2; exit 1' >> bin/shar
+chmod a+x bin/shar
+
+rm -f $distdir.shar.gz
+saved_PATH=$PATH
+PATH=$(pwd)/bin$PATH_SEPARATOR$PATH; export PATH
+run_make -M -e FAIL dist-shar
+PATH=$saved_PATH; export PATH
+
+grep 'cannot do that' output
+test ! -e $distdir.shar
+test ! -e $distdir.shar.gz
 
 :

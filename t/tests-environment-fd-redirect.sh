@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2011-2017 Free Software Foundation, Inc.
+# Copyright (C) 2011-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,19 +12,19 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# Test for a behaviour of 'TESTS_ENVIRONMENT' and 'AM_TESTS_ENVIRONMENT'
+# Test for a behavior of 'TESTS_ENVIRONMENT' and 'AM_TESTS_ENVIRONMENT'
 # w.r.t. file descriptor redirections which, although undocumented,
 # is nonetheless required by Gnulib's 'tests/init.sh' and by coreutils'
 # testsuite.
-# The checked behaviour is that we can portably do file descriptor
+# The checked behavior is that we can portably do file descriptor
 # redirections by placing them at the end of a {AM_,}TESTS_ENVIRONMENT
 # definition without a following semicolon.  The need to support this
-# is detailedly motivated by coreutils bug#8846:
-#   <http://debbugs.gnu.org/cgi/bugreport.cgi?bug=8846>
+# is motivated in detail by coreutils bug#8846:
+#   <https://debbugs.gnu.org/cgi/bugreport.cgi?bug=8846>
 # and the following CC:ed thread on bug-autoconf list:
-#   <http://lists.gnu.org/archive/html/bug-autoconf/2011-06/msg00002.html>
+#   <https://lists.gnu.org/archive/html/bug-autoconf/2011-06/msg00002.html>
 
 . test-init.sh
 
@@ -44,8 +44,8 @@ END
 
 echo "#! $PERL -w" > bar.test
 cat >>bar.test <<'END'
-use warnings FATAL => 'all';
 use strict;
+use warnings;
 open(FD8, ">&=8") or die "$!";
 open(FD9, ">&=9") or die "$!";
 print FD8 "  $0: 8888\n";
@@ -70,6 +70,15 @@ case $SHELL in
 esac
 
 for sh in "$SHELL" "$bin_ksh"; do
+
+  # The following hangs with Fedora 34's ksh-20120801-255:
+  # (seq --format=z%g= 121; echo "eval ': \`(set) 2>&1\`'")|env -i ksh
+  # yet terminates if it emits one fewer variable assignment.
+  # Using that ksh here would make this test hang: the above is
+  # derived from the configure script generated for this test.
+  # Reported as https://github.com/ksh93/ksh/issues/316
+  case $sh in */ksh) skip_ "skipping $sh to avoid hang"; continue;; esac
+
   test "$sh" = : && continue
   for pfx in AM_ ''; do
     unindent > Makefile.am <<END

@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2012-2017 Free Software Foundation, Inc.
+# Copyright (C) 2012-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,14 +12,14 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Option 'serial-tests'.
 
 am_create_testdir=empty
 . test-init.sh
 
-hasnt_parallel_tests ()
+lacks_parallel_tests ()
 {
   $EGREP 'TEST_SUITE_LOG|TEST_LOGS|\.log.*:' $1 && exit 1
   grep 'recheck.*:' $1 && exit 1
@@ -61,7 +61,7 @@ touch missing install-sh
 $ACLOCAL
 $AUTOMAKE
 grep TEST Makefile.in # For debugging.
-hasnt_parallel_tests Makefile.in
+lacks_parallel_tests Makefile.in
 test ! -e test-driver
 cd ..
 
@@ -71,7 +71,7 @@ $ACLOCAL
 $AUTOMAKE --add-missing
 grep TEST [ab]Makefile.in # For debugging.
 has_parallel_tests aMakefile.in
-hasnt_parallel_tests bMakefile.in
+lacks_parallel_tests bMakefile.in
 mv aMakefile.in aMakefile.sav
 mv bMakefile.in bMakefile.sav
 test ! -e test-driver

@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2011-2017 Free Software Foundation, Inc.
+# Copyright (C) 2011-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Parallel testsuite harness: check APIs for the registering of test
 # results in '*.trs' files, as documented in the automake manual.
@@ -94,12 +94,12 @@ mk_check
 count_test_results total=0 pass=0 fail=0 xpass=0 xfail=0 skip=0 error=0
 
 cat > foo.test <<END
-:test-global-result: PASS
+:global-test-result: PASS
 :test-result: FAIL
 END
 cat > bar.test <<END
 :test-result: SKIP
-:test-global-result: ERROR
+:global-test-result: ERROR
 END
 mk_check -e FAIL
 count_test_results total=2 pass=0 fail=1 xpass=0 xfail=0 skip=1 error=0
@@ -107,18 +107,18 @@ count_test_results total=2 pass=0 fail=1 xpass=0 xfail=0 skip=1 error=0
 cat > foo.test <<END
 FAIL: foo.test
 :test-result: PASS
-:test-global-result: XPASS
+:global-test-result: XPASS
 END
 echo ERROR: bar.test > bar.test
 mk_check
 count_test_results total=1 pass=1 fail=0 xpass=0 xfail=0 skip=0 error=0
 
 cat > foo.test <<END
-:test-global-result: SKIP
+:global-test-result: SKIP
 :test-result: FAIL
 END
 cat > bar.test <<END
-:test-global-result: PASS
+:global-test-result: PASS
 END
 mk_check -e FAIL
 count_test_results total=1 pass=0 fail=1 xpass=0 xfail=0 skip=0 error=0

@@ -1,10 +1,10 @@
 # -*- shell-script -*-
 #
-# Copyright (C) 1996-2017 Free Software Foundation, Inc.
+# Copyright (C) 1996-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -13,7 +13,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ########################################################
 ###  IMPORTANT NOTE: keep this file 'set -e' clean.  ###
@@ -35,7 +35,7 @@ if test -n "${ZSH_VERSION+set}" && (emulate sh) >/dev/null 2>&1; then
   NULLCMD=:
   setopt NO_GLOB_SUBST
   # If Zsh is not started directly in POSIX-compatibility mode, it has some
-  # incompatibilities in the handling of $0 that conflict with our usage;
+  # incompatibility in the handling of $0 that conflict with our usage;
   # i.e., $0 inside a file sourced with the '.' builtin is temporarily set
   # to the name of the sourced file.  Work around that.
   # Note that a bug in some versions of Zsh prevents us from resetting $0
@@ -95,7 +95,7 @@ _am_exit ()
   # Extra escaping to ensure we do not call our 'exit' alias.
   (\exit $1); \exit $1
 }
-# Avoid interferences from the environment
+# Avoid interference from the environment
 am__test_skipped=no
 # This alias must actually be placed before any use if 'exit' -- even
 # just inside a function definition.  Weird, but real.
@@ -197,7 +197,27 @@ seq_ ()
 rm_rf_ ()
 {
   test $# -gt 0 || return 0
-  $PERL "$am_testaux_srcdir"/deltree.pl "$@"
+  chmod -R u+rwx "$@" || :
+  rm -rf "$@" # if it fails, ok, we fail
+  _am_rmrf_status=$?
+  #
+  # In the past, we ran this Perl script instead of the above
+  # chmod && rm.  See the ChangeLog for details.
+  #$PERL "$am_testaux_srcdir"/deltree.pl "$@"
+  #
+  # Let's fail up front if anything remains after the supposed removal.
+  for _am_rmrf_v
+  do
+    if test -e "$_am_rmrf_v"; then
+      echo "$me (test-lib.sh:rm_rf_): tree not removed: $_am_rmrf_v" >&2
+      echo "$me (test-lib.sh:rm_rf_): ls -alR follows:" >&2
+      ls -alR $_am_rmrf_v >&2 # should always be there
+      echo "$me (test-lib.sh:rm_rf_): " \
+           "end ls of tree not removed ($_am_rmrf_v)." >&2
+      _am_rmrf_status=2
+    fi
+  done
+  return $_am_rmrf_status
 }
 
 commented_sed_unindent_prog='
@@ -229,7 +249,7 @@ unindent ()
   fi
   sed "$sed_unindent_prog" ${1+"$@"}
 }
-sed_unindent_prog="" # Avoid interferences from the environment.
+sed_unindent_prog="" # Avoid interference from the environment.
 
 ## ---------------------------------------------------------------- ##
 ##  Create and set up of the temporary directory used by the test.  ##
@@ -251,7 +271,7 @@ am_exit_trap ()
   else
     # This is to ensure that a test script does give a SKIP outcome just
     # because a command in it happens to exit with status 77.  This
-    # behaviour, while from time to time useful to developers, is not
+    # behavior, while from time to time useful to developers, is not
     # meant to be enabled by default, as it could cause spurious failures
     # in the wild.  Thus it will be enabled only when the variable
     # 'am_explicit_skips' is set to a "true" value.
@@ -285,7 +305,7 @@ am_set_exit_traps ()
   #  - /bin/ksh and /usr/xpg4/bin/sh on Solaris 10
   #  - Bash 3.2.51 on Solaris 10 and bash 4.1.5 on Debian GNU/Linux
   #  - AT&T ksh on Debian Gnu/Linux (deb package ksh, version 93u-1)
-  # OTOH, at least these shells that do *not* exhibit that behaviour:
+  # OTOH, at least these shells that do *not* exhibit that behavior:
   #  - modern version of the Almquist Shell (at least 0.5.5.1), on
   #    both Solaris and GNU/Linux
   #  - public domain Korn Shell, version 5.2.14, on Debian GNU/Linux

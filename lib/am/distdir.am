@@ -1,9 +1,9 @@
 ## automake - create Makefile.in from Makefile.am
-## Copyright (C) 2001-2017 Free Software Foundation, Inc.
+## Copyright (C) 2001-2026 Free Software Foundation, Inc.
 
 ## This program is free software; you can redistribute it and/or modify
 ## it under the terms of the GNU General Public License as published by
-## the Free Software Foundation; either version 2, or (at your option)
+## the Free Software Foundation; either version 3, or (at your option)
 ## any later version.
 
 ## This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 ## GNU General Public License for more details.
 
 ## You should have received a copy of the GNU General Public License
-## along with this program.  If not, see <http://www.gnu.org/licenses/>.
+## along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 DIST_COMMON += $(am__DIST_COMMON)
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -23,8 +23,8 @@ top_distdir = $(distdir)
 
 am__remove_distdir = \
   if test -d "$(distdir)"; then \
-    find "$(distdir)" -type d ! -perm -200 -exec chmod u+w {} ';' \
-      && rm -rf "$(distdir)" \
+    find "$(distdir)" -type d ! -perm -700 -exec chmod u+rwx {} ';' \
+      ; rm -rf "$(distdir)" \
 ## On MSYS (1.0.17) it is not possible to remove a directory that is in
 ## use; so, if the first rm fails, we sleep some seconds and retry, to
 ## give pending processes some time to exit and "release" the directory
@@ -33,7 +33,15 @@ am__remove_distdir = \
 ## See automake bug#10470.
       || { sleep 5 && rm -rf "$(distdir)"; }; \
   else :; fi
-am__post_remove_distdir = $(am__remove_distdir)
+am__post_remove_distdir = \
+  if test "$${am__dist_keep_dir-}" != "$(abs_builddir)"; then \
+    $(am__is_gnu_make) || rm -f am__distdir.tar; \
+    $(am__remove_distdir); \
+  fi
+am__ensure_distdir_tar = \
+  test -f am__distdir.tar || $(MAKE) $(AM_MAKEFLAGS) am__distdir.tar
+am__dist_compress_failed = \
+  am__rc=$$?; rm -f $$am__archive am__distdir.tar; exit $$am__rc
 endif %?TOPDIR_P%
 
 if %?SUBDIRS%
@@ -72,10 +80,18 @@ endif %?SUBDIRS%
 
 .PHONY: distdir
 if %?SUBDIRS%
-AM_RECURSIVE_TARGETS += distdir
+AM_RECURSIVE_TARGETS += distdir distdir-am
 endif %?SUBDIRS%
 
-distdir: $(DISTFILES)
+if %?DIST_BUILT_SOURCES%
+distdir: $(BUILT_SOURCES)
+	$(MAKE) $(AM_MAKEFLAGS) distdir-am
+else !%?DIST_BUILT_SOURCES%
+distdir:
+	$(MAKE) $(AM_MAKEFLAGS) distdir-am
+endif !%?DIST_BUILT_SOURCES%
+
+distdir-am: $(DISTFILES)
 ##
 ## For Gnits users, this is pretty handy.  Look at 15 lines
 ## in case some explanatory text is desirable.
@@ -95,12 +111,13 @@ endif %?TOPDIR_P%
 ##
 if %?TOPDIR_P%
 	$(am__remove_distdir)
-	test -d "$(distdir)" || mkdir "$(distdir)"
+	$(AM_V_at)$(MKDIR_P) "$(distdir)"
 endif %?TOPDIR_P%
 ##
 ##
 	@srcdirstrip=`echo "$(srcdir)" | sed 's/[].[^$$\\*]/\\\\&/g'`; \
 	topsrcdirstrip=`echo "$(top_srcdir)" | sed 's/[].[^$$\\*]/\\\\&/g'`; \
+	am__distdir="$(distdir)"; \
 ##
 ## Yet another hack to support SUN make.
 ##
@@ -153,7 +170,7 @@ endif %?TOPDIR_P%
 ##
 	case $$dist_files in \
 	  */*) $(MKDIR_P) `echo "$$dist_files" | \
-			   sed '/\//!d;s|^|$(distdir)/|;s,/[^/]*$$,,' | \
+			   sed "/\//!d;s|^|$$am__distdir/|;s,/[^/]*$$,," | \
 			   sort -u` ;; \
 	esac; \
 ##
@@ -204,8 +221,32 @@ endif %?TOPDIR_P%
 	    || exit 1; \
 	  fi; \
 	done
+if %?DIST-IF-PRESENT%
+	@list='$(am__DIST_COMMON_IF_PRESENT)'; for file in $$list; do \
+	  if test -f $$file; then d=.; else d=$(srcdir); fi; \
+	  test -f $$d/$$file || continue; \
+	  test -f "$(distdir)/$$file" \
+	  || cp -p $$d/$$file "$(distdir)/$$file" \
+	  || exit 1; \
+	done
+endif %?DIST-IF-PRESENT%
+if %?YLWRAP-DIST%
+	@if test "$(srcdir)" != .; then \
+	  srcdirstrip=`echo "$(srcdir)" | sed 's/[].[^$$\\*]/\\\\&/g'`; \
+	  list='$(am__ylwrap_dist_files)'; for file in $$list; do \
+	    case $$file in "$(srcdir)"/*) continue;; esac; \
+	    test -f $$file && test -f "$(distdir)/$$file" || continue; \
+	    rm -f "$(distdir)/$$file" \
+	    && sed -e "/^#/!b" \
+	      -e "s|^\(#[	 ]*\(line[	 ][	 ]*\)\{0,1\}[0-9][0-9]*[	 ][	 ]*\"\)$$srcdirstrip/|\1|" \
+	      $$file >"$(distdir)/$$file" \
+	    && touch -r $$file "$(distdir)/$$file" \
+	    || exit 1; \
+	  done; \
+	fi
+endif %?YLWRAP-DIST%
 ##
-## Test for directory existence here because previous automake
+## Test for directory existence here because a previous automake
 ## invocation might have created some directories.  Note that we
 ## explicitly set distdir for the subdir make; that lets us mix-n-match
 ## many automake-using packages into one large package, and have "dist"
@@ -281,13 +322,85 @@ if %?TOPDIR_P%
 	  ! -type d ! -perm -444 -exec $(install_sh) -c -m a+r {} {} \; \
 	|| chmod -R a+r "$(distdir)"
 if %?FILENAME_FILTER%
+## %FILENAME_FILTER% is one dot longer than the requested maximum, so
+## that it matches only the file names that exceed it.
 	@if test -z "$(am__skip_length_check)" && find "$(distdir)" -type f -print | \
 	  grep '^%FILENAME_FILTER%' 1>&2; then \
-	  echo 'error: the above filenames are too long' 1>&2; \
+	  echo 'error: the above filenames are too long' \
+	       '(see the filename-length-max option)' 1>&2; \
 	  exit 1; \
 	else :; fi
 endif %?FILENAME_FILTER%
 endif %?TOPDIR_P%
+
+
+
+## ------------------------------------- ##
+## Listing the files of the distribution.  ##
+## ------------------------------------- ##
+## Sub-makes may print "Entering directory" on stdout...
+am__distfiles_out =
+am__distfiles_prefix =
+.PHONY: print-distfiles print-distfiles-am
+if %?SUBDIRS%
+AM_RECURSIVE_TARGETS += print-distfiles print-distfiles-am
+endif %?SUBDIRS%
+print-distfiles:
+	@out=`pwd`/am-dlist.tmp; rm -f "$$out"; \
+	$(MAKE) $(AM_MAKEFLAGS) am__distfiles_out="$$out" \
+	  am__distfiles_prefix= print-distfiles-am >/dev/null \
+	  || { rm -f "$$out"; exit 1; }; \
+	if test -f "$$out"; then LC_ALL=C sort -u "$$out"; fi; \
+	rm -f "$$out"
+print-distfiles-am:
+	@if test -z "$(am__distfiles_out)"; then \
+	  echo 'print-distfiles-am: am__distfiles_out is not set;' \
+	       'use print-distfiles instead' 1>&2; \
+	  exit 1; \
+	fi; \
+	srcdirstrip=`echo "$(srcdir)" | sed 's/[].[^$$\\*]/\\\\&/g'`; \
+	topsrcdirstrip=`echo "$(top_srcdir)" | sed 's/[].[^$$\\*]/\\\\&/g'`; \
+	{ \
+	  list='$(DISTFILES)'; for file in $$list; do echo "$$file"; done; \
+	  list='$(am__DIST_COMMON_IF_PRESENT)'; for file in $$list; do \
+	    if test -f $$file || test -f $(srcdir)/$$file; then \
+	      echo "$$file"; \
+	    fi; \
+	  done; \
+	} | sed -e "s|^$$srcdirstrip/||;t" \
+	        -e "s|^$$topsrcdirstrip/|$(top_builddir)/|;t" | \
+	while read file; do \
+	  if test -d $$file || test -d $(srcdir)/$$file; then \
+	    list='$(srcdir) .'; for d in $$list; do \
+	      test -d $$d/$$file || continue; \
+	      ($(am__cd) $$d && find "$$file" ! -type d -print) || exit 1; \
+	    done; \
+	  else \
+	    echo "$$file"; \
+	  fi; \
+	done | \
+	sed -e 's|^|$(am__distfiles_prefix)|' \
+	    -e ':a' -e 's|^\./||' -e 's|/\./|/|' -e 's|//*$$||' \
+	    -e 's|^[^./][^/]*/\.\./||' -e 's|/[^./][^/]*/\.\./|/|' -e 'ta' \
+	    >> "$(am__distfiles_out)"
+if %?SUBDIRS%
+	@list='$(DIST_SUBDIRS)'; for subdir in $$list; do \
+	  if test "$$subdir" = .; then continue; fi; \
+	  if test -f $$subdir/Makefile \
+	     && grep '^print-distfiles-am[	 ]*:' $$subdir/Makefile >/dev/null; \
+	  then \
+	    ($(am__cd) $$subdir && \
+	      $(MAKE) $(AM_MAKEFLAGS) \
+	        am__distfiles_out="$(am__distfiles_out)" \
+	        am__distfiles_prefix="$(am__distfiles_prefix)$$subdir/" \
+	        print-distfiles-am) \
+	      || exit 1; \
+	  else \
+	    echo "print-distfiles: cannot list the files in '$$subdir'" 1>&2; \
+	    echo "$(am__distfiles_prefix)$$subdir" >> "$(am__distfiles_out)"; \
+	  fi; \
+	done
+endif %?SUBDIRS%
 
 
 
@@ -322,62 +435,138 @@ endif %?TOPDIR_P%
 
 if %?TOPDIR_P%
 
+## Build the tarball here instead of piping tar into the compressor.
+## A pipeline reports only its last exit status, and 'pipefail' is not
+## portable, so a failing tar would go unnoticed and ship a truncated
+## archive (automake bug#19614).  This also runs tar once for all
+## formats.
+##
+## Some tar implementations only warn about what they cannot archive
+## and still exit 0, so anything on tar's standard error counts as a
+## failure.  configure exempts archivers that write there when all is
+## well, cpio for one.
+
+# Exists only to be overridden by the user if desired.
+AM_DIST_TAR_IGNORE_STDERR = $(am__tar_ignore_stderr)
+
+am__distdir.tar: distdir
+	am__distdir="$(distdir)"; \
+	am__tar_rc=0; \
+	am__tar_msg=`tardir=$$am__distdir && $(am__tar) 2>&1 >am__distdir.tar` \
+	  || am__tar_rc=$$?; \
+	test -z "$$am__tar_msg" || { printf '%s\n' "$$am__tar_msg" >&2; \
+	  test x"$(AM_DIST_TAR_IGNORE_STDERR)" = xyes || am__tar_rc=1; }; \
+	test $$am__tar_rc -eq 0 || { rm -f am__distdir.tar; \
+	  echo "$(distdir).tar: cannot create the distribution archive" >&2; exit 1; }
+
+.INTERMEDIATE: am__distdir.tar
+
 ?GZIP?DIST_ARCHIVES += $(distdir).tar.gz
-GZIP_ENV = --best
-.PHONY: dist-gzip
-dist-gzip: distdir
-	tardir=$(distdir) && $(am__tar) | eval GZIP= gzip $(GZIP_ENV) -c >$(distdir).tar.gz
+GZIP_ENV = -9
+.PHONY: dist-gzip am--dist-gzip
+dist-gzip: am--dist-gzip
 	$(am__post_remove_distdir)
+am--dist-gzip: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.gz; \
+	eval GZIP= gzip $(GZIP_ENV) -c <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
 
 ?BZIP2?DIST_ARCHIVES += $(distdir).tar.bz2
-.PHONY: dist-bzip2
-dist-bzip2: distdir
-	tardir=$(distdir) && $(am__tar) | BZIP2=$${BZIP2--9} bzip2 -c >$(distdir).tar.bz2
+.PHONY: dist-bzip2 am--dist-bzip2
+dist-bzip2: am--dist-bzip2
 	$(am__post_remove_distdir)
+am--dist-bzip2: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.bz2; \
+	BZIP2=$${BZIP2--9} bzip2 -c <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
+
+?BZIP3?DIST_ARCHIVES += $(distdir).tar.bz3
+.PHONY: dist-bzip3 am--dist-bzip3
+## bzip3 does not read any envvars.
+dist-bzip3: am--dist-bzip3
+	$(am__post_remove_distdir)
+am--dist-bzip3: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.bz3; \
+	bzip3 -c <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
 
 ?LZIP?DIST_ARCHIVES += $(distdir).tar.lz
-.PHONY: dist-lzip
-dist-lzip: distdir
-	tardir=$(distdir) && $(am__tar) | lzip -c $${LZIP_OPT--9} >$(distdir).tar.lz
+.PHONY: dist-lzip am--dist-lzip
+dist-lzip: am--dist-lzip
 	$(am__post_remove_distdir)
+am--dist-lzip: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.lz; \
+	lzip -c $${LZIP_OPT--9} <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
 
 ?XZ?DIST_ARCHIVES += $(distdir).tar.xz
-.PHONY: dist-xz
-dist-xz: distdir
-	tardir=$(distdir) && $(am__tar) | XZ_OPT=$${XZ_OPT--e} xz -c >$(distdir).tar.xz
+.PHONY: dist-xz am--dist-xz
+dist-xz: am--dist-xz
 	$(am__post_remove_distdir)
+am--dist-xz: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.xz; \
+	XZ_OPT=$${XZ_OPT--e} xz -c <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
+
+?ZSTD?DIST_ARCHIVES += $(distdir).tar.zst
+.PHONY: dist-zstd am--dist-zstd
+dist-zstd: am--dist-zstd
+	$(am__post_remove_distdir)
+am--dist-zstd: am__distdir.tar
+	@$(am__ensure_distdir_tar)
+	am__archive=$(distdir).tar.zst; \
+	am__zstd_opts=$${ZSTD_OPT--19}; \
+	test "$${ZSTD_CLEVEL+set}" != set || am__zstd_opts=; \
+	zstd -c $$am__zstd_opts <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
 
 ?COMPRESS?DIST_ARCHIVES += $(distdir).tar.Z
-.PHONY: dist-tarZ
-dist-tarZ: distdir
+.PHONY: dist-tarZ am--dist-tarZ
+dist-tarZ: am--dist-tarZ
+	$(am__post_remove_distdir)
+am--dist-tarZ: am__distdir.tar
+	@$(am__ensure_distdir_tar)
 	@echo WARNING: "Support for distribution archives compressed with" \
 		       "legacy program 'compress' is deprecated." >&2
 	@echo WARNING: "It will be removed altogether in Automake 2.0" >&2
-	tardir=$(distdir) && $(am__tar) | compress -c >$(distdir).tar.Z
-	$(am__post_remove_distdir)
+	am__archive=$(distdir).tar.Z; \
+	compress -c <am__distdir.tar >$$am__archive \
+	  || { $(am__dist_compress_failed); }
 
 ?SHAR?DIST_ARCHIVES += $(distdir).shar.gz
-.PHONY: dist-shar
-dist-shar: distdir
+.PHONY: dist-shar am--dist-shar
+dist-shar: am--dist-shar
+	$(am__post_remove_distdir)
+am--dist-shar: distdir
 	@echo WARNING: "Support for shar distribution archives is" \
 	               "deprecated." >&2
 	@echo WARNING: "It will be removed altogether in Automake 2.0" >&2
-	shar $(distdir) | eval GZIP= gzip $(GZIP_ENV) -c >$(distdir).shar.gz
-	$(am__post_remove_distdir)
+## shar is expected to be chatty on its standard error, so only its exit
+## status is checked here.
+	shar $(distdir) >$(distdir).shar || { rm -f $(distdir).shar; exit 1; }
+	eval GZIP= gzip $(GZIP_ENV) -f $(distdir).shar
 
 ?ZIP?DIST_ARCHIVES += $(distdir).zip
-.PHONY: dist-zip
-dist-zip: distdir
+.PHONY: dist-zip am--dist-zip
+dist-zip: am--dist-zip
+	$(am__post_remove_distdir)
+am--dist-zip: distdir
 	-rm -f $(distdir).zip
 	zip -rq $(distdir).zip $(distdir)
-	$(am__post_remove_distdir)
 
 ?LZIP?DIST_TARGETS += dist-lzip
 ?XZ?DIST_TARGETS += dist-xz
 ?SHAR?DIST_TARGETS += dist-shar
 ?BZIP2?DIST_TARGETS += dist-bzip2
+?BZIP3?DIST_TARGETS += dist-bzip3
 ?GZIP?DIST_TARGETS += dist-gzip
 ?ZIP?DIST_TARGETS += dist-zip
+?ZSTD?DIST_TARGETS += dist-zstd
 ?COMPRESS?DIST_TARGETS += dist-tarZ
 
 endif %?TOPDIR_P%
@@ -399,7 +588,10 @@ AM_RECURSIVE_TARGETS += dist dist-all
 endif %?SUBDIRS%
 
 dist dist-all:
-	$(MAKE) $(AM_MAKEFLAGS) $(DIST_TARGETS) am__post_remove_distdir='@:'
+## $(am__optional_dist_targets) comes from AM_OPTIONAL_AUTOMAKE, if used.
+	am__dist_keep_dir="$(abs_builddir)" $(MAKE) $(AM_MAKEFLAGS) \
+	  $(DIST_TARGETS) $(am__optional_dist_targets)
+	@rm -f am__distdir.tar
 	$(am__post_remove_distdir)
 
 endif %?TOPDIR_P%
@@ -415,16 +607,22 @@ if %?SUBDIRS%
 AM_RECURSIVE_TARGETS += distcheck
 endif %?SUBDIRS%
 
+# Documentation target run by distcheck, e.g., dvi, pdf or html.  None by
+# default; exists only to be overridden by the user if desired.
+AM_DISTCHECK_DVI_TARGET =
+
 # This target untars the dist file and tries a VPATH configuration.  Then
 # it guarantees that the distribution is self-contained by making another
 # tarfile.
 .PHONY: distcheck
 distcheck: dist
-	case '$(DIST_ARCHIVES)' in \
+	case "$(DIST_ARCHIVES)" in \
 	*.tar.gz*) \
-	  eval GZIP= gzip $(GZIP_ENV) -dc $(distdir).tar.gz | $(am__untar) ;;\
+	  eval GZIP= gzip -dc $(distdir).tar.gz | $(am__untar) ;;\
 	*.tar.bz2*) \
 	  bzip2 -dc $(distdir).tar.bz2 | $(am__untar) ;;\
+	*.tar.bz3*) \
+	  bzip3 -dc $(distdir).tar.bz3 | $(am__untar) ;;\
 	*.tar.lz*) \
 	  lzip -dc $(distdir).tar.lz | $(am__untar) ;;\
 	*.tar.xz*) \
@@ -432,9 +630,11 @@ distcheck: dist
 	*.tar.Z*) \
 	  uncompress -c $(distdir).tar.Z | $(am__untar) ;;\
 	*.shar.gz*) \
-	  eval GZIP= gzip $(GZIP_ENV) -dc $(distdir).shar.gz | unshar ;;\
+	  eval GZIP= gzip -dc $(distdir).shar.gz | unshar ;;\
 	*.zip*) \
 	  unzip $(distdir).zip ;;\
+	*.tar.zst*) \
+	  zstd -dc $(distdir).tar.zst | $(am__untar) ;;\
 	esac
 ## Make the new source tree read-only.  Distributions ought to work in
 ## this case.  However, make the top-level directory writable so we
@@ -449,11 +649,13 @@ distcheck: dist
 ## is necessary for things like parallel distcheck), but here we don't want
 ## execution.  To avoid MAKEFLAGS parsing hassles, use a witness file that a
 ## non-'-n' run would have just created.
-	test -d $(distdir)/_build || exit 0; \
+	am__distdir="$(distdir)"; \
+	am__distarchives="$(DIST_ARCHIVES)"; \
+	test -d "$$am__distdir/_build" || exit 0; \
 ## Compute the absolute path of '_inst'.  Strip any leading DOS drive
 ## to allow DESTDIR installations.  Otherwise "$(DESTDIR)$(prefix)" would
 ## expand to "c:/temp/am-dc-5668/c:/src/package/package-1.0/_inst".
-	dc_install_base=`$(am__cd) $(distdir)/_inst && pwd | sed -e 's,^[^:\\/]:[\\/],/,'` \
+	dc_install_base=`$(am__cd) "$$am__distdir/_inst" && pwd | sed -e 's,^[^:\\/]:[\\/],/,'` \
 ## We will attempt a DESTDIR install in $dc_destdir.  We don't
 ## create this directory under $dc_install_base, because it would
 ## create very long directory names.
@@ -466,7 +668,7 @@ distcheck: dist
 ## sometimes fail to detect missing files in the distribution tarball,
 ## especially in those cases where both the generated files and their
 ## dependencies are explicitly in $(srcdir).  See automake bug#18286.
-	  && $(am__cd) $(distdir)/_build/sub \
+	  && $(am__cd) "$$am__distdir/_build/sub" \
 	  && ../../configure \
 ?GETTEXT?	    --with-included-gettext \
 ## Additional flags for configure.
@@ -478,7 +680,8 @@ distcheck: dist
 ## (in corner-case usages); see automake bug#14991.
 	    --srcdir=../.. --prefix="$$dc_install_base" \
 	  && $(MAKE) $(AM_MAKEFLAGS) \
-	  && $(MAKE) $(AM_MAKEFLAGS) dvi \
+	  && { test -z "$(AM_DISTCHECK_DVI_TARGET)" \
+	       || $(MAKE) $(AM_MAKEFLAGS) $(AM_DISTCHECK_DVI_TARGET); } \
 	  && $(MAKE) $(AM_MAKEFLAGS) check \
 	  && $(MAKE) $(AM_MAKEFLAGS) install \
 	  && $(MAKE) $(AM_MAKEFLAGS) installcheck \
@@ -507,20 +710,20 @@ distcheck: dist
 	  && rm -rf "$$dc_destdir" \
 	  && $(MAKE) $(AM_MAKEFLAGS) dist \
 ## Make sure to remove the dists we created in the test build directory.
-	  && rm -rf $(DIST_ARCHIVES) \
+	  && rm -rf $$am__distarchives \
 	  && $(MAKE) $(AM_MAKEFLAGS) distcleancheck \
 ## Cater to parallel BSD make (see above).
 	  && cd "$$am__cwd" \
 	  || exit 1
 	$(am__post_remove_distdir)
 	@(echo "$(distdir) archives ready for distribution: "; \
-	  list='$(DIST_ARCHIVES)'; for i in $$list; do echo $$i; done) | \
+	  list="$(DIST_ARCHIVES)"; for i in $$list; do echo $$i; done) | \
 	  sed -e 1h -e 1s/./=/g -e 1p -e 1x -e '$$p' -e '$$x'
 
 ## Define distuninstallcheck_listfiles and distuninstallcheck separately
 ## from distcheck, so that they can be overridden by the user.
 .PHONY: distuninstallcheck
-distuninstallcheck_listfiles = find . -type f -print
+distuninstallcheck_listfiles = find . \( -type f -o -type l \) -print
 ## The 'dir' file (created by install-info) might still exist after
 ## uninstall, so we must be prepared to account for it.  The following
 ## check is not 100% strict, but is definitely good enough, and even
@@ -542,13 +745,15 @@ distuninstallcheck:
 	        if test -n "$(DESTDIR)"; then \
 	          echo "  (check DESTDIR support)"; \
 	        fi ; \
-	        $(distuninstallcheck_listfiles) ; \
+	        $(am__distuninstallcheck_listfiles) ; \
 	        exit 1; } >&2
 
 ## Define distcleancheck_listfiles and distcleancheck separately
 ## from distcheck, so that they can be overridden by the user.
 .PHONY: distcleancheck
-distcleancheck_listfiles = find . -type f -print
+distcleancheck_listfiles = \
+  find . \( -type f -a \! \
+            \( -name .nfs* -o -name .smb* -o -name .__afs* \) \) -print
 distcleancheck: distclean
 	@if test '$(srcdir)' = . ; then \
 	  echo "ERROR: distcleancheck can only run from a VPATH build" ; \

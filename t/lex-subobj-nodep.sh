@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2011-2017 Free Software Foundation, Inc.
+# Copyright (C) 2011-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,34 +12,38 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Ensure subdirs for subdir scanners are generated when subdir-objects
 # are used, even when dependency tracking is disabled.
+# Cover C and C++ output, including an explicit rule for a nodist_ source.
+# https://bugs.gnu.org/27188; https://bugs.debian.org/807050
 
-required='cc lex'
+required='cc c++ lex'
 . test-init.sh
 
 cat >>configure.ac <<\END
 AC_PROG_CC
+AC_PROG_CXX
 AC_PROG_LEX
 AC_OUTPUT
 END
 
 cat >Makefile.am <<\END
 AUTOMAKE_OPTIONS = subdir-objects
-bin_PROGRAMS = p1 p2
+AM_LFLAGS = --never-interactive
+
+bin_PROGRAMS = p1 p2 p3
 p1_SOURCES = sub1/s1.l
 p2_SOURCES = sub2/s2.l
 p2_CPPFLAGS = -DWHATEVER
+p3_SOURCES =
+nodist_p3_SOURCES = sub3/s3.ll
 END
 
-mkdir sub1 sub2
+mkdir sub1 sub2 sub3
 
 cat >sub1/s1.l <<\END
-%{
-#define YY_NO_UNISTD_H 1
-%}
 %%
 "END"   return EOF;
 .
@@ -58,6 +62,7 @@ int yywrap(void)
 END
 
 cp sub1/s1.l sub2/s2.l
+cp sub1/s1.l sub3/s3.ll
 
 $ACLOCAL
 $AUTOCONF
@@ -67,7 +72,8 @@ cd build
 ../configure --disable-dependency-tracking
 $MAKE sub1/s1.c
 $MAKE sub2/s2.c
-rm -rf sub1 sub2
+$MAKE sub3/s3.cc
+rm -rf sub1 sub2 sub3
 $MAKE
 
 :

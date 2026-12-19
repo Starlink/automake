@@ -60,6 +60,8 @@ t/exeext4-w.log: t/exeext4.sh
 t/exeext4-w.log: t/exeext4.log
 t/install-sh-option-C-w.log: t/install-sh-option-C.sh
 t/install-sh-option-C-w.log: t/install-sh-option-C.log
+t/install-sh-option-S-w.log: t/install-sh-option-S.sh
+t/install-sh-option-S-w.log: t/install-sh-option-S.log
 t/install-sh-unittests-w.log: t/install-sh-unittests.sh
 t/install-sh-unittests-w.log: t/install-sh-unittests.log
 t/maken3-w.log: t/maken3.sh
@@ -110,6 +112,7 @@ generated_TESTS += t/compile6-w.sh
 generated_TESTS += t/compile7-w.sh
 generated_TESTS += t/exeext4-w.sh
 generated_TESTS += t/install-sh-option-C-w.sh
+generated_TESTS += t/install-sh-option-S-w.sh
 generated_TESTS += t/install-sh-unittests-w.sh
 generated_TESTS += t/maken3-w.sh
 generated_TESTS += t/mdate5-w.sh
@@ -141,19 +144,21 @@ generated_TESTS += t/depcomp-msvisualcpp.tap
 
 ## Added by deps-extracting key 'check_tap_testsuite_summary'.
 check_tap_testsuite_summary_TESTS = \
-  t/tap-summary.sh \
-  t/tap-summary-color.sh
+  t/tap-summary-color.sh \
+  t/tap-summary.sh
 EXTRA_DIST += t/ax/tap-summary-aux.sh
-t/tap-summary.log: t/ax/tap-summary-aux.sh 
 t/tap-summary-color.log: t/ax/tap-summary-aux.sh 
+t/tap-summary.log: t/ax/tap-summary-aux.sh 
 
 ## Added by deps-extracting key 'check_testsuite_summary'.
 check_testsuite_summary_TESTS = \
   t/testsuite-summary-color.sh \
-  t/testsuite-summary-count.sh
+  t/testsuite-summary-count.sh \
+  t/testsuite-summary-header.sh
 EXTRA_DIST += t/ax/testsuite-summary-checks.sh
 t/testsuite-summary-color.log: t/ax/testsuite-summary-checks.sh 
 t/testsuite-summary-count.log: t/ax/testsuite-summary-checks.sh 
+t/testsuite-summary-header.log: t/ax/testsuite-summary-checks.sh 
 
 ## Added by deps-extracting key 'depcomp'.
 depcomp_TESTS = \
@@ -193,9 +198,11 @@ t/depcomp-msvisualcpp.log: t/ax/depcomp.sh
 
 ## Added by deps-extracting key 'extract_testsuite_summary'.
 extract_testsuite_summary_TESTS = \
-  t/testsuite-summary-count-many.sh
+  t/testsuite-summary-count-many.sh \
+  t/testsuite-summary-header.sh
 EXTRA_DIST += t/ax/extract-testsuite-summary.pl
 t/testsuite-summary-count-many.log: t/ax/extract-testsuite-summary.pl 
+t/testsuite-summary-header.log: t/ax/extract-testsuite-summary.pl 
 
 ## Added by deps-extracting key 'gettext_macros'.
 gettext_macros_TESTS = \
@@ -227,9 +234,12 @@ libtool_macros_TESTS = \
   t/fort5.sh \
   t/instdir-ltlib.sh \
   t/instfail-libtool.sh \
+  t/jobserver.sh \
   t/ldadd.sh \
   t/ldflags.sh \
   t/libobj13.sh \
+  t/libtoo10.sh \
+  t/libtoo11.sh \
   t/libtool.sh \
   t/libtool2.sh \
   t/libtool3.sh \
@@ -238,8 +248,6 @@ libtool_macros_TESTS = \
   t/libtool7.sh \
   t/libtool8.sh \
   t/libtool9.sh \
-  t/libtoo10.sh \
-  t/libtoo11.sh \
   t/listval.sh \
   t/ltcond.sh \
   t/ltcond2.sh \
@@ -251,23 +259,26 @@ libtool_macros_TESTS = \
   t/ltlibsrc.sh \
   t/ltorder.sh \
   t/nobase-libtool.sh \
+  t/objc-libtool-tag.sh \
   t/objc-megademo.sh \
   t/posixsubst-ltlibraries.sh \
-  t/pr72.sh \
   t/pr211.sh \
   t/pr300-ltlib.sh \
   t/pr307.sh \
   t/pr401b.sh \
+  t/pr72.sh \
   t/reqd2.sh \
   t/silent-lt.sh \
   t/stdlib2.sh \
   t/strip3.sh \
-  t/subobj9.sh \
   t/subobj-clean-lt-pr10697.sh \
+  t/subobj9.sh \
+  t/suffix10.tap \
   t/suffix2.sh \
   t/suffix5.sh \
   t/suffix8.tap \
-  t/suffix10.tap \
+  t/vala-libs-distcheck.sh \
+  t/vala-libs-vpath.sh \
   t/vala-libs.sh \
   t/vartypo2.sh \
   t/depcomp-lt-auto.tap \
@@ -291,9 +302,12 @@ t/extra-deps-lt.log:  t/libtool-macros.log
 t/fort5.log:  t/libtool-macros.log
 t/instdir-ltlib.log:  t/libtool-macros.log
 t/instfail-libtool.log:  t/libtool-macros.log
+t/jobserver.log:  t/libtool-macros.log
 t/ldadd.log:  t/libtool-macros.log
 t/ldflags.log:  t/libtool-macros.log
 t/libobj13.log:  t/libtool-macros.log
+t/libtoo10.log:  t/libtool-macros.log
+t/libtoo11.log:  t/libtool-macros.log
 t/libtool.log:  t/libtool-macros.log
 t/libtool2.log:  t/libtool-macros.log
 t/libtool3.log:  t/libtool-macros.log
@@ -302,8 +316,6 @@ t/libtool6.log:  t/libtool-macros.log
 t/libtool7.log:  t/libtool-macros.log
 t/libtool8.log:  t/libtool-macros.log
 t/libtool9.log:  t/libtool-macros.log
-t/libtoo10.log:  t/libtool-macros.log
-t/libtoo11.log:  t/libtool-macros.log
 t/listval.log:  t/libtool-macros.log
 t/ltcond.log:  t/libtool-macros.log
 t/ltcond2.log:  t/libtool-macros.log
@@ -315,23 +327,26 @@ t/ltlibobjs.log:  t/libtool-macros.log
 t/ltlibsrc.log:  t/libtool-macros.log
 t/ltorder.log:  t/libtool-macros.log
 t/nobase-libtool.log:  t/libtool-macros.log
+t/objc-libtool-tag.log:  t/libtool-macros.log
 t/objc-megademo.log:  t/libtool-macros.log
 t/posixsubst-ltlibraries.log:  t/libtool-macros.log
-t/pr72.log:  t/libtool-macros.log
 t/pr211.log:  t/libtool-macros.log
 t/pr300-ltlib.log:  t/libtool-macros.log
 t/pr307.log:  t/libtool-macros.log
 t/pr401b.log:  t/libtool-macros.log
+t/pr72.log:  t/libtool-macros.log
 t/reqd2.log:  t/libtool-macros.log
 t/silent-lt.log:  t/libtool-macros.log
 t/stdlib2.log:  t/libtool-macros.log
 t/strip3.log:  t/libtool-macros.log
-t/subobj9.log:  t/libtool-macros.log
 t/subobj-clean-lt-pr10697.log:  t/libtool-macros.log
+t/subobj9.log:  t/libtool-macros.log
+t/suffix10.log:  t/libtool-macros.log
 t/suffix2.log:  t/libtool-macros.log
 t/suffix5.log:  t/libtool-macros.log
 t/suffix8.log:  t/libtool-macros.log
-t/suffix10.log:  t/libtool-macros.log
+t/vala-libs-distcheck.log:  t/libtool-macros.log
+t/vala-libs-vpath.log:  t/libtool-macros.log
 t/vala-libs.log:  t/libtool-macros.log
 t/vartypo2.log:  t/libtool-macros.log
 t/depcomp-lt-auto.log:  t/libtool-macros.log
@@ -347,65 +362,66 @@ t/depcomp-lt-msvisualcpp.log:  t/libtool-macros.log
 on_tap_with_common_setup_TESTS = \
   t/tap-ambiguous-directive.sh \
   t/tap-autonumber.sh \
-  t/tap-bailout.sh \
-  t/tap-bailout-leading-space.sh \
   t/tap-bailout-and-logging.sh \
+  t/tap-bailout-leading-space.sh \
   t/tap-bailout-suppress-badexit.sh \
   t/tap-bailout-suppress-later-diagnostic.sh \
   t/tap-bailout-suppress-later-errors.sh \
+  t/tap-bailout.sh \
   t/tap-color.sh \
   t/tap-deps.sh \
   t/tap-diagnostic.sh \
   t/tap-empty-diagnostic.sh \
   t/tap-empty.sh \
-  t/tap-escape-directive.sh \
   t/tap-escape-directive-2.sh \
+  t/tap-escape-directive.sh \
   t/tap-exit.sh \
   t/tap-fancy.sh \
   t/tap-fancy2.sh \
   t/tap-global-log.sh \
   t/tap-global-result.sh \
   t/tap-log.sh \
-  t/tap-msg0-result.sh \
-  t/tap-msg0-directive.sh \
-  t/tap-msg0-planskip.sh \
-  t/tap-msg0-bailout.sh \
-  t/tap-msg0-misc.sh \
   t/tap-merge-stdout-stderr.sh \
-  t/tap-no-merge-stdout-stderr.sh \
+  t/tap-missing-plan-and-bad-exit.sh \
+  t/tap-msg0-bailout.sh \
+  t/tap-msg0-directive.sh \
+  t/tap-msg0-misc.sh \
+  t/tap-msg0-planskip.sh \
+  t/tap-msg0-result.sh \
+  t/tap-negative-numbers.sh \
   t/tap-no-disable-hard-error.sh \
-  t/tap-no-spurious-summary.sh \
+  t/tap-no-merge-stdout-stderr.sh \
   t/tap-no-spurious-numbers.sh \
+  t/tap-no-spurious-summary.sh \
   t/tap-no-spurious.sh \
   t/tap-not-ok-skip.sh \
   t/tap-number-wordboundary.sh \
-  t/tap-numeric-description.sh \
-  t/tap-negative-numbers.sh \
   t/tap-numbers-leading-zero.sh \
+  t/tap-numeric-description.sh \
   t/tap-out-of-order.sh \
-  t/tap-passthrough.sh \
   t/tap-passthrough-exit.sh \
-  t/tap-plan.sh \
+  t/tap-passthrough.sh \
   t/tap-plan-corner.sh \
   t/tap-plan-errors.sh \
-  t/tap-plan-middle.sh \
-  t/tap-plan-whitespace.sh \
   t/tap-plan-leading-zero.sh \
   t/tap-plan-malformed.sh \
-  t/tap-missing-plan-and-bad-exit.sh \
-  t/tap-planskip.sh \
-  t/tap-planskip-late.sh \
+  t/tap-plan-middle.sh \
+  t/tap-plan-whitespace.sh \
+  t/tap-plan.sh \
   t/tap-planskip-and-logging.sh \
-  t/tap-planskip-unplanned.sh \
-  t/tap-planskip-unplanned-corner.sh \
-  t/tap-planskip-case-insensitive.sh \
-  t/tap-planskip-whitespace.sh \
   t/tap-planskip-badexit.sh \
   t/tap-planskip-bailout.sh \
+  t/tap-planskip-case-insensitive.sh \
+  t/tap-planskip-late.sh \
   t/tap-planskip-later-errors.sh \
-  t/tap-test-number-0.sh \
+  t/tap-planskip-unplanned-corner.sh \
+  t/tap-planskip-unplanned.sh \
+  t/tap-planskip-whitespace.sh \
+  t/tap-planskip.sh \
   t/tap-recheck-logs.sh \
   t/tap-result-comment.sh \
+  t/tap-stderr-prefix.tap \
+  t/tap-test-number-0.sh \
   t/tap-todo-skip-together.sh \
   t/tap-todo-skip-whitespace.sh \
   t/tap-todo-skip.sh \
@@ -416,65 +432,66 @@ on_tap_with_common_setup_TESTS = \
 EXTRA_DIST += t/ax/tap-setup.sh
 t/tap-ambiguous-directive.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-autonumber.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-bailout.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-bailout-leading-space.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-bailout-and-logging.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-bailout-leading-space.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-bailout-suppress-badexit.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-bailout-suppress-later-diagnostic.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-bailout-suppress-later-errors.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-bailout.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-color.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-deps.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-diagnostic.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-empty-diagnostic.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-empty.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-escape-directive.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-escape-directive-2.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-escape-directive.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-exit.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-fancy.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-fancy2.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-global-log.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-global-result.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-log.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-msg0-result.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-msg0-directive.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-msg0-planskip.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-msg0-bailout.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-msg0-misc.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-merge-stdout-stderr.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-no-merge-stdout-stderr.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-missing-plan-and-bad-exit.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-msg0-bailout.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-msg0-directive.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-msg0-misc.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-msg0-planskip.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-msg0-result.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-negative-numbers.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-no-disable-hard-error.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-no-spurious-summary.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-no-merge-stdout-stderr.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-no-spurious-numbers.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-no-spurious-summary.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-no-spurious.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-not-ok-skip.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-number-wordboundary.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-numeric-description.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-negative-numbers.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-numbers-leading-zero.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-numeric-description.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-out-of-order.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-passthrough.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-passthrough-exit.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-plan.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-passthrough.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-plan-corner.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-plan-errors.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-plan-middle.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-plan-whitespace.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-plan-leading-zero.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-plan-malformed.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-missing-plan-and-bad-exit.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip-late.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-plan-middle.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-plan-whitespace.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-plan.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-planskip-and-logging.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip-unplanned.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip-unplanned-corner.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip-case-insensitive.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-planskip-whitespace.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-planskip-badexit.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-planskip-bailout.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip-case-insensitive.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip-late.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-planskip-later-errors.log: t/ax/tap-setup.sh t/tap-common-setup.log
-t/tap-test-number-0.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip-unplanned-corner.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip-unplanned.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip-whitespace.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-planskip.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-recheck-logs.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-result-comment.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-stderr-prefix.log: t/ax/tap-setup.sh t/tap-common-setup.log
+t/tap-test-number-0.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-todo-skip-together.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-todo-skip-whitespace.log: t/ax/tap-setup.sh t/tap-common-setup.log
 t/tap-todo-skip.log: t/ax/tap-setup.sh t/tap-common-setup.log
@@ -485,10 +502,14 @@ t/tap-xfail-tests.log: t/ax/tap-setup.sh t/tap-common-setup.log
 
 ## Added by deps-extracting key 'pkgconfig_macros'.
 pkgconfig_macros_TESTS = \
+  t/vala-basename.sh \
   t/vala-headers.sh \
+  t/vala-libs-distcheck.sh \
+  t/vala-libs-vpath.sh \
   t/vala-libs.sh \
   t/vala-mix.sh \
   t/vala-mix2.sh \
+  t/vala-non-recursive-multiple.sh \
   t/vala-non-recursive-setup.sh \
   t/vala-parallel.sh \
   t/vala-per-target-flags.sh \
@@ -496,10 +517,14 @@ pkgconfig_macros_TESTS = \
   t/vala-vapi.sh \
   t/vala-vpath.sh
 EXTRA_DIST += 
+t/vala-basename.log:  t/pkg-config-macros.log
 t/vala-headers.log:  t/pkg-config-macros.log
+t/vala-libs-distcheck.log:  t/pkg-config-macros.log
+t/vala-libs-vpath.log:  t/pkg-config-macros.log
 t/vala-libs.log:  t/pkg-config-macros.log
 t/vala-mix.log:  t/pkg-config-macros.log
 t/vala-mix2.log:  t/pkg-config-macros.log
+t/vala-non-recursive-multiple.log:  t/pkg-config-macros.log
 t/vala-non-recursive-setup.log:  t/pkg-config-macros.log
 t/vala-parallel.log:  t/pkg-config-macros.log
 t/vala-per-target-flags.log:  t/pkg-config-macros.log
@@ -509,17 +534,17 @@ t/vala-vpath.log:  t/pkg-config-macros.log
 
 ## Added by deps-extracting key 'use_trivial_test_driver'.
 use_trivial_test_driver_TESTS = \
-  t/testsuite-summary-count-many.sh \
   t/test-driver-acsubst.sh \
   t/test-driver-cond.sh \
-  t/test-driver-custom-multitest.sh \
   t/test-driver-custom-multitest-recheck.sh \
-  t/test-driver-custom-multitest-recheck2.sh
+  t/test-driver-custom-multitest-recheck2.sh \
+  t/test-driver-custom-multitest.sh \
+  t/testsuite-summary-count-many.sh
 EXTRA_DIST += t/ax/trivial-test-driver
-t/testsuite-summary-count-many.log: t/ax/trivial-test-driver 
 t/test-driver-acsubst.log: t/ax/trivial-test-driver 
 t/test-driver-cond.log: t/ax/trivial-test-driver 
-t/test-driver-custom-multitest.log: t/ax/trivial-test-driver 
 t/test-driver-custom-multitest-recheck.log: t/ax/trivial-test-driver 
 t/test-driver-custom-multitest-recheck2.log: t/ax/trivial-test-driver 
+t/test-driver-custom-multitest.log: t/ax/trivial-test-driver 
+t/testsuite-summary-count-many.log: t/ax/trivial-test-driver 
 

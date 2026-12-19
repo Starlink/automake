@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2008-2017 Free Software Foundation, Inc.
+# Copyright (C) 2008-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Test AM_PROG_VALAC.
 
@@ -37,6 +37,9 @@ cat > bin/valac << 'END'
 if test "x$1" = x--version; then
   echo "${vala_version-1.2.3}"
 fi
+if test "x$1" = x--api-version; then
+  echo "${vala_version-1.2.3}"
+fi
 exit 0
 END
 chmod +x bin/valac
@@ -46,13 +49,16 @@ cat > bin/valac.old << 'END'
 if test "x$1" = x--version; then
   echo 0.1
 fi
+if test "x$1" = x--api-version; then
+  echo 0.1
+fi
 exit 0
 END
 chmod +x bin/valac.old
 
 PATH=$(pwd)/bin$PATH_SEPARATOR$PATH; export PATH
 
-# Avoid interferences from the environment.
+# Avoid interference from the environment.
 unset VALAC vala_version
 
 $ACLOCAL
@@ -74,13 +80,13 @@ $MAKE has-valac
 st=0; vala_version=0.1.2 ./configure 2>stderr || st=$?
 cat stderr >&2
 test $st -eq 0
-grep '^configure: WARNING: no proper vala compiler found' stderr
+grep '^configure: WARNING: Vala compiler not found or too old' stderr
 $MAKE no-valac
 
 st=0; ./configure VALAC="$(pwd)/bin/valac.old" 2>stderr || st=$?
 cat stderr >&2
 test $st -eq 0 || exit 1
-grep '^configure: WARNING: no proper vala compiler found' stderr
+grep '^configure: WARNING: Vala compiler not found or too old' stderr
 $MAKE no-valac
 
 sed 's/^\(AM_PROG_VALAC\).*/\1([1], [: > ok], [: > ko])/' <configure.ac >t

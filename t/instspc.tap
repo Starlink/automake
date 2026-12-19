@@ -1,9 +1,9 @@
 #! /bin/sh
-# Copyright (C) 2010-2017 Free Software Foundation, Inc.
+# Copyright (C) 2010-2026 Free Software Foundation, Inc.
 #
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 #
 # This program is distributed in the hope that it will be useful,
@@ -12,7 +12,7 @@
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 # Check that building from, or installing to, directories with shell
 # metacharacters succeed.
@@ -52,7 +52,7 @@ define_problematic_string ()
   fi
 }
 
-# Be sure to avoid interferences from the environment.
+# Be sure to avoid interference from the environment.
 all_test_names_list=''
 builddir_xfails=''
 destdir_xfails=''
@@ -146,7 +146,8 @@ EOF
 
 # Some control characters that are white space.
 bs=''   # back space
-cr=''   # carriage return
+cr='
+'   # carriage return
 ff=''   # form feed
 ht='	' # horizontal tab
 lf='
@@ -286,7 +287,7 @@ for test_name in $test_names_list; do
       dest)
         build=build-$test_name
         # Also use $test_name in the definition of $dest, to avoid
-        # interferences among different tests in case $test_string
+        # interference among different tests in case $test_string
         # is strangely munged (which is not unexpected, considering
         # how tricky its characters are).  With some shells, this
         # has already happened (at least on OpenIndiana 11 and on

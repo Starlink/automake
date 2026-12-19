@@ -1,8 +1,8 @@
-# Copyright (C) 2003-2017 Free Software Foundation, Inc.
+# Copyright (C) 2003-2026 Free Software Foundation, Inc.
 
 # This program is free software; you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2, or (at your option)
+# the Free Software Foundation; either version 3, or (at your option)
 # any later version.
 
 # This program is distributed in the hope that it will be useful,
@@ -11,13 +11,13 @@
 # GNU General Public License for more details.
 
 # You should have received a copy of the GNU General Public License
-# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 package Automake::Rule;
 
-use 5.006;
-use strict;
+use 5.006; use strict; use warnings;
 use Carp;
+use Exporter;
 
 use Automake::Item;
 use Automake::RuleDef;
@@ -26,15 +26,14 @@ use Automake::Channels;
 use Automake::Options;
 use Automake::Condition qw (TRUE FALSE);
 use Automake::DisjConditions;
-require Exporter;
-use vars '@ISA', '@EXPORT', '@EXPORT_OK';
-@ISA = qw/Automake::Item Exporter/;
-@EXPORT = qw (reset register_suffix_rule next_in_suffix_chain
-	      suffixes rules $KNOWN_EXTENSIONS_PATTERN
-	      depend %dependencies %actions register_action
-	      accept_extensions
-	      reject_rule msg_rule msg_cond_rule err_rule err_cond_rule
-	      rule rrule ruledef rruledef);
+
+our @ISA = qw (Automake::Item Exporter);
+our @EXPORT = qw (reset register_suffix_rule next_in_suffix_chain
+		  suffixes rules $KNOWN_EXTENSIONS_PATTERN
+		  depend %dependencies %actions register_action
+		  accept_extensions
+		  reject_rule msg_rule msg_cond_rule err_rule err_cond_rule
+		  rule rrule ruledef rruledef);
 
 =head1 NAME
 
@@ -120,7 +119,7 @@ Makefile: keeping related stuff altogether.
 
 =cut
 
-use vars '%dependencies';
+our %dependencies;
 
 =item <%actions>
 
@@ -129,7 +128,7 @@ only when keys exists in C<%dependencies>.
 
 =cut
 
-use vars '%actions';
+our %actions;
 
 =item C<$KNOWN_EXTENSIONS_PATTERN>
 
@@ -142,8 +141,7 @@ New extensions should be registered with C<accept_extensions>.
 
 =cut
 
-use vars qw ($KNOWN_EXTENSIONS_PATTERN);
-$KNOWN_EXTENSIONS_PATTERN = "";
+our $KNOWN_EXTENSIONS_PATTERN = "";
 
 =back
 
@@ -429,7 +427,7 @@ sub register_suffix_rule ($$$)
   # we know how to transform $src in that "something else".
   if (exists $suffix_rules->{$dest})
     {
-      for my $dest2 (keys %{$suffix_rules->{$dest}})
+      for my $dest2 (sort keys %{$suffix_rules->{$dest}})
 	{
 	  my $dist = $suffix_rules->{$dest}{$dest2}[1] + 1;
 	  # Overwrite an existing $src->$dest2 path only if
@@ -444,8 +442,8 @@ sub register_suffix_rule ($$$)
 
   # Similarly, any extension that can be derived into $src
   # can be derived into the same extensions as $src can.
-  my @dest2 = keys %{$suffix_rules->{$src}};
-  for my $src2 (keys %$suffix_rules)
+  my @dest2 = sort keys %{$suffix_rules->{$src}};
+  for my $src2 (sort keys %$suffix_rules)
     {
       if (exists $suffix_rules->{$src2}{$src})
 	{
@@ -683,6 +681,69 @@ sub _maybe_warn_about_duplicated_target ($$$$$$)
     }
 }
 
+# register_recipe ($TARGET, $COND, $WHERE, $DECLARATION, $DECLCOND)
+# ----------------------------------------------------------------
+# Record that the rule declared at $DECLARATION in condition $DECLCOND
+# has commands for $TARGET in condition $COND, at $WHERE.  Diagnose
+# commands for $TARGET from another declaration in an overlapping
+# condition.  As before, declarations in the very same condition are
+# not diagnosed.
+sub register_recipe ($$$$$)
+{
+  my ($target, $cond, $where, $declaration, $declcond) = @_;
+  return if $cond == FALSE;
+
+  my $rule = _crule $target;
+  my $recipes = $rule->{'recipes'} ||= [];
+  return if grep { $_->[0] == $cond && $_->[2] == $declaration } @$recipes;
+  for my $old (@$recipes)
+    {
+      my ($oldcond, $oldwhere, $olddeclaration, $olddeclcond) = @$old;
+      next if $olddeclaration == $declaration;
+
+      next if $olddeclcond == $declcond || $target =~ /^[^%]*%[^%]*$/;
+      my ($message) =
+        (new Automake::DisjConditions ($oldcond))->ambiguous_p ($target, $cond);
+      if ($message)
+        {
+          msg 'syntax', $where, "$message ...", partial => 1;
+          msg 'syntax', $oldwhere, "... '$target' previously defined here";
+          last;
+        }
+    }
+  push @$recipes, [$cond, $where->clone, $declaration, $declcond];
+}
+
+# register_declaration ($TARGET, $COND, $WHERE, $DOUBLE_COLON)
+# ------------------------------------------------------------
+# Record a user declaration of $TARGET in condition $COND, and diagnose
+# mixing it with declarations using the other kind of colon in an
+# overlapping condition, which make rejects.  Double-colon declarations
+# are otherwise independent of each other.
+sub register_declaration ($$$$)
+{
+  my ($target, $cond, $where, $double_colon) = @_;
+  return if $cond == FALSE;
+
+  my $rule = _crule $target;
+  my $decls = $rule->{'declarations'} ||= [];
+  for my $old (@$decls)
+    {
+      my ($oldcond, $oldwhere, $olddouble) = @$old;
+      next if $olddouble == $double_colon;
+      my ($message) =
+        (new Automake::DisjConditions ($oldcond))->ambiguous_p ($target, $cond);
+      if ($message)
+        {
+          msg 'syntax', $where,
+              "$message, with both ':' and '::' ...", partial => 1;
+          msg 'syntax', $oldwhere, "... '$target' previously defined here";
+          last;
+        }
+    }
+  push @$decls, [$cond, $where->clone, $double_colon ? 1 : 0];
+}
+
 # Return the list of conditionals in which the rule was defined.  In case
 # an ambiguous conditional definition is detected, return the empty list.
 sub _conditionals_for_rule ($$$$)
@@ -694,14 +755,10 @@ sub _conditionals_for_rule ($$$$)
 
   return $cond if !$message; # No ambiguity.
 
-  if ($owner == RULE_USER)
-    {
-      # For user rules, just diagnose the ambiguity.
-      msg 'syntax', $where, "$message ...", partial => 1;
-      msg_cond_rule ('syntax', $ambig_cond, $target,
-                     "... '$target' previously defined here");
-      return ();
-    }
+  # Don't coalesce the several pattern rules from footer.am into a single one.
+  return $cond if $target eq "%:" && $where->get =~ /\/am\/footer\.am$/;
+
+  return () if $owner == RULE_USER;
 
   # FIXME: for Automake rules, we can't diagnose ambiguities yet.
   # The point is that Automake doesn't propagate conditions
@@ -763,23 +820,27 @@ sub define ($$$$$)
 
   my $tdef = _rule_defn_with_exeext_awareness ($target, $cond, $where);
 
-  # A GNU make-style pattern rule has a single "%" in the target name.
-  msg ('portability', $where,
-       "'%'-style pattern rules are a GNU make extension")
-    if $target =~ /^[^%]*%[^%]*$/;
-
-  # See whether this is a duplicated target declaration.
-  if ($tdef)
+  # The pattern rules in footer.am look like duplicates, but really aren't.
+  if ($source !~ /\/am\/footer\.am$/)
     {
-      # Diagnose invalid target redefinitions, if any.  Note that some
-      # target redefinitions are valid (e.g., for multiple-targets
-      # pattern rules).
-      _maybe_warn_about_duplicated_target ($target, $tdef, $source,
-                                           $owner, $cond, $where);
-      # Return so we don't redefine the rule in our tables, don't check
-      # for ambiguous condition, etc.  The rule will be output anyway
-      # because '&read_am_file' ignores the return code.
-      return ();
+      # A GNU make-style pattern rule has a single "%" in the target name.
+      msg ('portability', $where,
+           "'%'-style pattern rules are a GNU make extension")
+        if $target =~ /^[^%]*%[^%]*$/;
+
+      # See whether this is a duplicated target declaration.
+      if ($tdef)
+        {
+          # Diagnose invalid target redefinitions, if any.  Note that some
+          # target redefinitions are valid (e.g., for multiple-targets
+          # pattern rules).
+          _maybe_warn_about_duplicated_target ($target, $tdef, $source,
+                                               $owner, $cond, $where);
+          # Return so we don't redefine the rule in our tables, don't check
+          # for ambiguous condition, etc.  The rule will be output anyway
+          # because '&read_am_file' ignores the return code.
+          return ();
+        }
     }
 
   my $rule = _crule $target;
@@ -860,20 +921,3 @@ L<Automake::DisjConditions>, L<Automake::Location>.
 =cut
 
 1;
-
-### Setup "GNU" style for perl-mode and cperl-mode.
-## Local Variables:
-## perl-indent-level: 2
-## perl-continued-statement-offset: 2
-## perl-continued-brace-offset: 0
-## perl-brace-offset: 0
-## perl-brace-imaginary-offset: 0
-## perl-label-offset: -2
-## cperl-indent-level: 2
-## cperl-brace-offset: 0
-## cperl-continued-brace-offset: 0
-## cperl-label-offset: -2
-## cperl-extra-newline-before-brace: t
-## cperl-merge-trailing-else: nil
-## cperl-continued-statement-offset: 2
-## End:
