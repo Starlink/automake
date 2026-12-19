@@ -15,8 +15,19 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+dnl  Since this is a Starlink-customised version of automake, change the
+dnl  package name and bug-reporting address.  Unlike autoconf, automake
+dnl  version numbers can include a fork element in the version number,
+dnl  so include one.
+dnl
+dnl  Include the TARNAME field, not because we want to distribute
+dnl  this package, but so that autoconf uses this when building some
+dnl  installation locations rather than the "starlink-automake" it
+dnl  would otherwise construct.
+AC_INIT([Starlink Automake], [1.15.1-starlink], [starlink@jiscmail.ac.uk], automake)
+
 AC_PREREQ([2.69])
-AC_INIT([GNU Automake], [1.15.1], [bug-automake@gnu.org])
+dnl AC_INIT([GNU Automake], [1.15.1], [bug-automake@gnu.org])
 
 AC_CONFIG_SRCDIR([bin/automake.in])
 AC_CONFIG_AUX_DIR([lib])
