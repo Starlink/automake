@@ -16,7 +16,11 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 AC_PREREQ([2.69])
-AC_INIT([GNU Automake], [1.20], [bug-automake@gnu.org])
+dnl Starlink-specific: a Starlink build of automake has its own name and
+dnl bug-reporting address, and a "-starlink" fork identifier in its version
+dnl so that AM_INIT_AUTOMAKE([1.8.2-starlink]) accepts only this build.
+dnl The tarname keeps the installation directories named "automake".
+AC_INIT([Starlink Automake], [1.20-starlink], [starlink@jiscmail.ac.uk], [automake])
 
 AC_CONFIG_SRCDIR([bin/automake.in])
 AC_CONFIG_AUX_DIR([lib])
