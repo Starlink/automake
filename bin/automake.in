@@ -5511,6 +5511,15 @@ sub scan_autoconf_files ()
 
 ################################################################
 
+sub check_startree_standards
+{
+  if ($relative_dir eq '.')
+    {
+      # In top level (or only) directory
+      #print "Check startree standards\n";
+    }
+}
+
 # Do any extra checking for GNU standards.
 sub check_gnu_standards ()
 {
@@ -7869,6 +7878,7 @@ sub generate_makefile
     if var 'DIST_SUBDIRS' && ! var 'SUBDIRS';
 
   # Check first, because we might modify some state.
+  check_startree_standards;
   check_gnu_standards;
   check_gnits_standards;
 
@@ -8051,6 +8061,7 @@ Dependency tracking:
 
 Flavors:
       --foreign          set strictness to foreign
+      --startree         set strictness to startree (much like foreign)
       --gnits            set strictness to gnits
       --gnu              set strictness to gnu
 
@@ -8103,7 +8114,7 @@ EOF
 # Parse command line.
 sub parse_arguments ()
 {
-  my $strict = 'gnu';
+  my $strict = 'startree';  #  ...rather than 'gnu'
   my $ignore_deps = 0;
   my @warnings = ();
 
@@ -8116,6 +8127,7 @@ sub parse_arguments ()
      'gnu'		=> sub { $strict = 'gnu'; },
      'gnits'		=> sub { $strict = 'gnits'; },
      'foreign'		=> sub { $strict = 'foreign'; },
+     'startree'         => sub { $strict = 'startree'; },
      'include-deps'	=> sub { $ignore_deps = 0; },
      'i|ignore-deps'	=> sub { $ignore_deps = 1; },
      'no-force'	=> sub { $force_generation = 0; },
