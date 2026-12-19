@@ -396,6 +396,11 @@ my $required_conf_file_queue;
 # The name of the Makefile currently being processed.
 my $am_file = 'BUG';
 
+# If a file name appears as a key in this hash, then it has been seen
+# as a Fortran file to be preprocessed.  This hash is possibly
+# redundant: see the FIXME in lang_ppfc_finish
+my %ppfc_sources = ();
+
 ################################################################
 
 ## ------------------------------------------ ##
@@ -866,22 +871,82 @@ register_language ('name' => 'fc',
 		   'extensions' => ['.f90', '.f95', '.f03', '.f08']);
 
 # Preprocessed Fortran
+#
+# Some, but not all, Fortran (f77, f90, f95) compilers know how to do
+# preprocessing.  The Autoconf AC_PROG_FPP test determines if the
+# Fortran compiler can do `enough' preprocessing, or finds a
+# standalone preprocessor if necessary (which might just be cpp).  The
+# `ppfc' support here generates build rules which use the results of
+# this test.
+#
+# It's up to Autoconf to decide whether indirect or direct compilation
+# works better; it does this by setting a number of configure-time
+# variables, and the rules we emit here depend on these variables (in
+# some cases becoming no-ops).  See the macros in Autoconf's
+# fortran.m4 for details of these.
+#
+# We specify a list of extensions consisting of '.@FPP_COMPILE_EXT@'
+# ALONE.  We do _not_ want to list the real extensions here, since we
+# don't yet know what they are!  They could be `.fpp' or `.F'
+# (depending on the user's preference), but if we have to resort to
+# indirect compilation, then this FPP_COMPILE_EXT will be set to a
+# dummy value by Autoconf.  Thus the rule we emit
+# and the label we pass around in extension_seen, for example, uses
+# this autoconf variable.
+#
+# That is, overall we want to recognise both .fpp and .F, but in both
+# cases act _as_if_ the extension seen were '.@FPP_COMPILE_EXT@'.
+#
+# We do, however, need to recognise .fpp and .F sources for what they
+# are, and trigger FPP behaviour.  So immediately after registering
+# the language, (a) tell automake that '.fpp' and '.F' are real
+# extensions that it knows about, and (b), add notional suffix rules,
+# so that &derive_suffix maps each of these to `.@FPP_COMPILE_EXT@' at
+# the appropriate point (is this a hack, or is it clever use of
+# available facilities?).  This is therefore doing by hand some of the
+# work of register_language.  NB, `output_extensions' does a different
+# job.
+#
+# That is, overall we want to recognise both .fpp and .F, but in both
+# cases act _as_if_ the extension seen were '.@FPP_COMPILE_EXT@'.
+#
+# The $(FPP_MAKE_FLAGS) argument is set by the AC_PROG_FPP test.
+#
+# A separate .fpp.f or .F.f rule will be emitted by the PPFC block of
+# lang-compile.am.
+#
+# STARLINK-MODS: in automake 1.9.3,4,5 or thereabouts, automake
+# acquired some simple ppfc capability.  It partly conflicts with the
+# Starlink additions below, so the merge and subsequent conflict
+# resolution in this area should be done with paranoid care.
 register_language ('name' => 'ppfc',
-		   'Name' => 'Preprocessed Fortran',
-		   'config_vars' => ['FC'],
-		   'linker' => 'FCLINK',
 		   'link' => '$(FCLD) $(AM_FCFLAGS) $(FCFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@',
-		   'lder' => 'FCLD',
-		   'ld' => '$(FC)',
-		   'flags' => ['FCFLAGS', 'CPPFLAGS'],
+                   'Name' => 'Preprocessed Fortran',
+                   # autoconf support for fortran defines FC,
+                   # rather than older F77
+                   'config_vars' => ['FC'],
+                   'linker' => 'FCLINK',
+                   'lder' => 'FCLD',
+                   'ld' => '$(FC)',
+                   'flags' => ['FCFLAGS', 'CPPFLAGS'],
 		   'ccer' => 'PPFC',
-		   'compiler' => 'PPFCCOMPILE',
-		   'compile' => "\$(FC) @cpplike_flags \$(AM_FCFLAGS) \$(FCFLAGS)",
-		   'compile_flag' => '-c',
-		   'output_flag' => '-o',
+                   'compiler' => 'FCCOMPILE',
+#                   'compiler' => 'PPFCCOMPILE', # better?
+                   'compile' => "\$(FC) \$(FPP_MAKE_FLAGS) @cpplike_flags \$(STAR_FCFLAGS) \$(AM_FCFLAGS) \$(FCFLAGS)",
+                   'compile_flag' => '-c',
+                   'output_flag' => '-o',
 		   'libtool_tag' => 'FC',
-		   'pure' => 1,
-		   'extensions' => ['.F90','.F95', '.F03', '.F08']);
+                   'pure' => 1,
+                   'extensions' => ['.@FPP_COMPILE_EXT@'],
+		   '_finish' => \&lang_ppfc_finish,
+                  );
+accept_extensions ('.fpp', '.F');
+register_suffix_rule (INTERNAL, '.fpp', '.@FPP_COMPILE_EXT@');
+register_suffix_rule (INTERNAL, '.F',   '.@FPP_COMPILE_EXT@');
+register_suffix_rule (INTERNAL, '.F90', '.@FPP_COMPILE_EXT@');
+register_suffix_rule (INTERNAL, '.F95', '.@FPP_COMPILE_EXT@');
+register_suffix_rule (INTERNAL, '.F03', '.@FPP_COMPILE_EXT@');
+register_suffix_rule (INTERNAL, '.F08', '.@FPP_COMPILE_EXT@');
 
 # Preprocessed Fortran 77
 #
@@ -898,22 +963,24 @@ register_language ('name' => 'ppfc',
 # macro AC_PROG_FPP should test the Fortran 77 compiler first for
 # preprocessing capabilities, and then fall back on cpp (if cpp were
 # available).
-register_language ('name' => 'ppf77',
-		   'Name' => 'Preprocessed Fortran 77',
-		   'config_vars' => ['F77'],
-		   'linker' => 'F77LINK',
-		   'link' => '$(F77LD) $(AM_FFLAGS) $(FFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@',
-		   'lder' => 'F77LD',
-		   'ld' => '$(F77)',
-		   'flags' => ['FFLAGS', 'CPPFLAGS'],
-		   'ccer' => 'PPF77',
-		   'compiler' => 'PPF77COMPILE',
-		   'compile' => "\$(F77) @cpplike_flags \$(AM_FFLAGS) \$(FFLAGS)",
-		   'compile_flag' => '-c',
-		   'output_flag' => '-o',
-		   'libtool_tag' => 'F77',
-		   'pure' => 1,
-		   'extensions' => ['.F']);
+# Disabled in this version as .F is handled by the Starlink extensions.
+#register_language ('name' => 'ppf77',
+#		   'Name' => 'Preprocessed Fortran 77',
+#		   'config_vars' => ['F77'],
+#		   'linker' => 'F77LINK',
+#		   'link' => '$(F77LD) $(AM_FFLAGS) $(FFLAGS) $(STAR_LDFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@',
+#		   'linker' => 'F77LINK',
+#		   'lder' => 'F77LD',
+#		   'ld' => '$(F77)',
+#		   'flags' => ['FFLAGS', 'CPPFLAGS'],
+#		   'ccer' => 'PPF77',
+#		   'compiler' => 'PPF77COMPILE',
+#		   'compile' => "\$(F77) @cpplike_flags \$(AM_FFLAGS) \$(FFLAGS)",
+#		   'compile_flag' => '-c',
+#		   'output_flag' => '-o',
+#		   'libtool_tag' => 'F77',
+#		   'pure' => 1,
+#		   'extensions' => ['.F']);
 
 # Ratfor.
 register_language ('name' => 'ratfor',
@@ -5544,6 +5611,24 @@ sub lang_lex_rewrite
     (my $newext = $ext) =~ tr/l/c/;
     return ($r, $newext);
 }
+
+# Rewrite a single preprocessed Fortran file.
+sub lang_ppfc_rewrite
+{
+    my ($directory, $base, $ext) = @_;
+    my $r = lang_sub_obj;
+    my $pfx = '';
+    if ($r == LANG_SUBDIR)
+      {
+          $pfx = $directory . '/';
+      }
+    # See note at top about this hash
+    $ppfc_sources{$pfx . $base . $ext} = 1;
+    # Cause the Fortran support to be pulled in
+    &saw_extension('.f');
+    return $r;
+}
+
 sub lang_lexxx_rewrite { lang_lex_rewrite (@_); };
 
 # Rewrite a single Java file.
@@ -5793,6 +5878,22 @@ sub lang_lex_finish ()
   $language_scratch{'lex-done'} = 1;
 
   yacc_lex_finish_helper;
+}
+
+
+# Preprocessed Fortran
+#
+# FIXME: The original version of the routine claimed that to do the
+# overriding in a portable manner, we must write an explicit rule for
+# each .fpp file.  I don't believe this is true with the current
+# version of the generated rules, but if it is, then the ppfc_sources
+# hash contains the list of such source files.  If this is indeed
+# unnecessary, then the ppfc_sources hash is redundant, and should be
+# removed.  In this case, this subroutine is redundant also, and
+# should be removed.
+sub lang_ppfc_finish
+{
+    #print "XXX lang_ppfc_finish\n";
 }
 
 
