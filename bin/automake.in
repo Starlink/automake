@@ -2404,6 +2404,13 @@ sub handle_link_dependencies ()
                return () if $val =~ /^-/;
                return () if $val =~ /^\@.*\@$/
                             && $val !~ /^\@(LT)?(LIBOBJS|ALLOCA)\@$/;
+               # Starlink-specific: Starlink libraries provide a script
+               # `X_link` or `X_link_adam` (X is letters and underscores,
+               # optionally preceded by exactly "$(srcdir)/") that prints the
+               # -l options needed to link with the library.  It is not a
+               # dependency, and may not exist yet when automake runs.
+               # Spaces cannot appear, since they are parsed away earlier.
+               return () if $val =~ m{^`(\$\(srcdir\)/)?[A-Za-z_]*_link(_adam)?`$};
                return $val;
              });
         }
