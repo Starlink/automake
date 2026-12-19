@@ -2914,6 +2914,15 @@ sub handle_monoliths ()
       my $linkmagic = derive_linkmagic ($xlink);
       my $vlink = verbose_flag ('GEN');
 
+      # program.am does not list the target's _LDFLAGS: programs get them
+      # through the per-target link variable that
+      # define_per_target_linker_variable defines.  Do the same here, unless
+      # Makefile.am defines its own ${xname}_LINK.
+      define_variable ($xname . '_LINK', '$(ALINK) $(' . $xname . '_LDFLAGS)',
+                       INTERNAL)
+        unless set_seen ($xname . '_LINK');
+      $xlink = $xname . '_LINK';
+
       # If the resulting program lies into a subdirectory,
       # make sure this directory will exist.
       my $dirstamp = require_build_directory_maybe ($one_file);
