@@ -2425,7 +2425,7 @@ sub handle_programs ()
     var ('LDADD') && handle_lib_objects ('', 'LDADD');
 
   foreach my $pair (@proglist)
-    {
+   {
       my ($where, $one_file) = @$pair;
 
       my $seen_libobjs = 0;
@@ -2491,11 +2491,11 @@ sub handle_programs ()
 	{
 	  if (var ($xname . '_LDADD'))
 	    {
-	      check_libobjs_sources ($xname, $xname . '_LDADD');
+	      &check_libobjs_sources ($xname, $xname . '_LDADD');
 	    }
 	  elsif (var ('LDADD'))
 	    {
-	      check_libobjs_sources ($xname, 'LDADD');
+	      &check_libobjs_sources ($xname, 'LDADD');
 	    }
 	}
     }
@@ -6943,7 +6943,6 @@ sub file_contents
     return "$comments$variables$rules";
 }
 
-
 # @PREFIX
 # am_primary_prefixes ($PRIMARY, $CAN_DIST, @PREFIXES)
 # ----------------------------------------------------
@@ -6984,6 +6983,7 @@ sub am_primary_prefixes
       if ($varname =~ /^(nobase_)?(dist_|nodist_)?(.*)_[[:alnum:]]+$/)
 	{
 	  my ($base, $dist, $X) = ($1 || '', $2 || '', $3 || '');
+          
 	  if ($dist ne '' && ! $can_dist)
 	    {
 	      err_var ($var,
@@ -8238,10 +8238,13 @@ exit $exit_code;
 ## perl-brace-imaginary-offset: 0
 ## perl-label-offset: -2
 ## cperl-indent-level: 2
-## cperl-brace-offset: 0
+## cperl-brace-offset: 2
+## xxxcperl-brace-offset: 0
 ## cperl-continued-brace-offset: 0
 ## cperl-label-offset: -2
 ## cperl-extra-newline-before-brace: t
 ## cperl-merge-trailing-else: nil
-## cperl-continued-statement-offset: 2
+## cperl-continued-statement-offset: 0
+## xxcperl-continued-statement-offset: 2
+## cperl-auto-newline: t
 ## End:
