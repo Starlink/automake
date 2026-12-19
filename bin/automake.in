@@ -147,6 +147,8 @@ sub version ();
 sub yacc_lex_finish_helper ();
 
 # Starlink-specific.
+sub define_link_dependencies ($$);
+sub handle_monoliths ();
 sub handle_starlink ();
 sub handle_starlink_dist ();
 
@@ -2422,27 +2424,39 @@ sub handle_link_dependencies ()
               next if $suffix eq 'LIBADD' || ! var ('LDADD');
               $varname = 'LDADD';
             }
-          transform_variable_recursively
-            ($varname, $xname . '_DEPENDENCIES',
-             'am__DEPENDENCIES', 0, INTERNAL,
-             sub {
-               my ($subvar, $val) = @_;
-               # Omit linker flags and configure substitutions, except
-               # for the object lists handled by handle_lib_objects.
-               return () if $val =~ /^-/;
-               return () if $val =~ /^\@.*\@$/
-                            && $val !~ /^\@(LT)?(LIBOBJS|ALLOCA)\@$/;
-               # Starlink-specific: Starlink libraries provide a script
-               # `X_link` or `X_link_adam` (X is letters and underscores,
-               # optionally preceded by exactly "$(srcdir)/") that prints the
-               # -l options needed to link with the library.  It is not a
-               # dependency, and may not exist yet when automake runs.
-               # Spaces cannot appear, since they are parsed away earlier.
-               return () if $val =~ m{^`(\$\(srcdir\)/)?[A-Za-z_]*_link(_adam)?`$};
-               return $val;
-             });
+          define_link_dependencies ($varname, $xname);
         }
     }
+}
+
+
+# define_link_dependencies ($VARNAME, $XNAME)
+# --------------------------------------------
+# Define ${XNAME}_DEPENDENCIES from the files listed in the link variable
+# $VARNAME (an LDADD or LIBADD variable).  Starlink-specific: this is
+# shared with handle_monoliths.
+sub define_link_dependencies ($$)
+{
+  my ($varname, $xname) = @_;
+  transform_variable_recursively
+    ($varname, $xname . '_DEPENDENCIES',
+     'am__DEPENDENCIES', 0, INTERNAL,
+     sub {
+       my ($subvar, $val) = @_;
+       # Omit linker flags and configure substitutions, except
+       # for the object lists handled by handle_lib_objects.
+       return () if $val =~ /^-/;
+       return () if $val =~ /^\@.*\@$/
+                    && $val !~ /^\@(LT)?(LIBOBJS|ALLOCA)\@$/;
+       # Starlink-specific: Starlink libraries provide a script
+       # `X_link` or `X_link_adam` (X is letters and underscores,
+       # optionally preceded by exactly "$(srcdir)/") that prints the
+       # -l options needed to link with the library.  It is not a
+       # dependency, and may not exist yet when automake runs.
+       # Spaces cannot appear, since they are parsed away earlier.
+       return () if $val =~ m{^`(\$\(srcdir\)/)?[A-Za-z_]*_link(_adam)?`$};
+       return $val;
+     });
 }
 
 # handle_LIBOBJS_or_ALLOCA ($VAR, $BASE)
@@ -2768,6 +2782,265 @@ sub handle_programs ()
 	    }
 	}
     }
+}
+
+# handle_monoliths ()
+# -------------------
+# Handle Starlink monoliths.  This is very similar to handle_programs.
+# Declarations in Makefile.am look like:
+#   bin_MONOLITHS = sst_mon
+#   sst_mon_SOURCES = \
+# 	sst_mon.f \
+# 	$(sst_mon_TASKS:=.f) \
+# 	blah...
+#   sst_mon_TASKS = forstats procvt prohlp prolat propak prohtml
+#
+# STARLINK-MODS: this function is a close copy of handle_programs, but
+# with additions specific to Starlink monoliths.  Upstream changes to
+# handle_programs will not propagate to this function, so after such
+# an import, you should diff these two functions, and verify that the
+# changes are all down to such additions.  The function has been kept
+# the same as much as possible, right down to tabs, to make this easier.
+sub handle_monoliths ()
+{
+  my @proglist = am_install_var ('monoliths', 'MONOLITHS',
+                                 'bin', 'check', 'noinst');
+
+  # If there is no monolith support mentioned (bin_MONOLITHS), then do nothing.
+  # We used to warn, here, if STAR_MONOLITHS had been seen in
+  # configure.ac, but there was no bin_MONOLITHS declared in Makefile.am.
+  # Don't do this, however, since if we're processing a Makefile.am in
+  # a subdirectory, then this situation can occur quite legitimately.
+  return if ! @proglist;
+  $must_handle_compiled_objects = 1;
+
+  # Just to keep the user sane, check that we did see STAR_MONOLITHS in the
+  # configure.ac.
+  $starlink_seen_features{monoliths} || do {
+    err_am("have bin_MONOLITHS, but no STAR_MONOLITHS in configure.ac");
+  };
+  
+
+  my $seen_global_libobjs =
+    var ('LDADD') && handle_lib_objects ('LDADD');
+
+  # All the .ifc files which are to be generated
+  my @all_ifcs;
+
+  # @task_monolith_pairs is a list of task:monolith pairs, so that
+  # each installed task .ifc file can be linked with the correct
+  # monolith at install time.
+  my @task_monolith_pairs;
+
+  foreach my $pair (@proglist) 
+    {
+      my ($where, $one_file) = @$pair;
+
+      my $seen_libobjs = 0;
+      my $obj = '.$(OBJEXT)';
+      
+      # Strip any $(EXEEXT) suffix the user might have added, or this
+      # will confuse &handle_source_transform and &check_canonical_spelling.
+      # We'll add $(EXEEXT) back later anyway.
+      $one_file =~ s/\$\(EXEEXT\)$//;
+
+      # Canonicalize names and check for misspellings.
+      my $xname = check_canonical_spelling ($one_file, 
+                                            '_SOURCES', '_TASKS',
+                                            '_LDADD', '_LDFLAGS',
+                                            '_LIBADD',
+                                            '_OBJECTS', '_DEPENDENCIES');
+
+      $where->push_context ("while processing program '$one_file'");
+      $where->set (INTERNAL->get);
+
+      my $linker = &handle_source_transform ($xname, $one_file, $obj, $where,
+					     NONLIBTOOL => 1, LIBTOOL => 0);
+
+      # Ought we to support _LDADD for monoliths?  Might as well, I suppose.
+      # The monolith's _DEPENDENCIES are defined from its LDADD here,
+      # rather than in handle_link_dependencies, since the monolith .ifc
+      # file is added to them below.
+      if (var ($xname . "_LDADD"))
+	{
+          $seen_libobjs = handle_lib_objects ($xname . '_LDADD');
+          define_link_dependencies ($xname . '_LDADD', $xname);
+	}
+      else
+	{
+	  # User didn't define prog_LDADD override.  So do it.
+	  define_variable ($xname . '_LDADD', '$(LDADD)', $where);
+
+	  # Check the default LDADD for replacement objects.
+	  if (var ('LDADD'))
+	    {
+	      $seen_libobjs = handle_lib_objects ('LDADD');
+	      define_link_dependencies ('LDADD', $xname);
+	    }
+	}
+
+      reject_var ($xname . '_LIBADD',
+		  "use `${xname}_LDADD', not '${xname}_LIBADD'");
+
+      set_seen ($xname . '_DEPENDENCIES');
+
+      # If this monolith's LDFLAGS variable is _not_ defined, then define
+      # to be the default @LDFLAGS@ (is this the correct thing to do?
+      # What is it that I've done that means this doesn't happen by default?)
+      my $ldflagsvar = var ($xname . '_LDFLAGS');
+      if (!$ldflagsvar)
+        {
+          Automake::Variable::define ($xname . '_LDFLAGS',
+                                      VAR_CONFIGURE, '', TRUE,
+                                      subst ('LDFLAGS'),
+                                      '', INTERNAL, VAR_ASIS);
+        }
+      set_seen ($xname . '_LDFLAGS');
+
+      # Determine program to use for link -- we just force this
+      # to be `alink'.  This is the correct value, as the alink program,
+      # within the pcs/dtask component, does the correct linking magic
+      # for monoliths.
+      my $xlink = 'ALINK';
+
+      # Define ALINK as a configure variable
+      # (define_configure_variable seems not to work)
+      Automake::Variable::define ('ALINK', VAR_CONFIGURE, '', TRUE,
+                                  subst ('ALINK'),
+                                  '', INTERNAL, VAR_ASIS);
+      require_variables ($where,
+                         "Monolith $xname seen -- did you call STAR_MONOLITHS",
+                         TRUE,
+                         'ALINK');
+
+      my $linkmagic = derive_linkmagic ($xlink);
+      my $vlink = verbose_flag ('GEN');
+
+      # If the resulting program lies into a subdirectory,
+      # make sure this directory will exist.
+      my $dirstamp = require_build_directory_maybe ($one_file);
+      $output_rules .= file_contents ('program',
+                                      $where,
+                                      PROGRAM  => $one_file,
+                                      XPROGRAM => $xname,
+                                      XLINK    => $xlink,
+				      VERBOSE  => $vlink,
+                                      DIRSTAMP => $dirstamp,
+                                      EXEEXT   => '$(EXEEXT)',
+                                      LINKMAGIC => $linkmagic
+                                     );
+
+      if ($seen_libobjs || $seen_global_libobjs)
+	{
+	  if (var ($xname . '_LDADD'))
+	    {
+	      check_libobjs_sources ($xname, $xname . '_LDADD');
+	    }
+	  elsif (var ('LDADD'))
+	    {
+	      check_libobjs_sources ($xname, 'LDADD');
+	    }
+	}
+
+      # Set the {compifl} key in %starlink_seen_features, so that
+      # handle_starlink adds the right rules.
+      $starlink_seen_features{compifl} = 1;
+
+      # Now handle the list of tasks associated with this monolith.
+      # We want to express that: (1) there is a .ifl file for each of
+      # the tasks; (2) there is a rule for compiling .ifl to .ifc; (3)
+      # installing the monolith requires these .ifc files, too; and (4) the
+      # .ifl files should be in the distribution.  Some of this is handled
+      # in template monoliths.am rather than here.
+      my $tasklist = var ($xname . '_TASKS');
+      if ($tasklist)
+        {
+          # Define a variable $xname_IFC which contains the names of
+          # each of the .ifc files.  As a side-effect, add each of the
+          # .ifl files to the dist_common list.  $resvar is returned
+          # as the $xname_IFC variable.
+          my $ntasks = 0;
+          my @ifls;
+          my $resvar =
+            transform_variable_recursively
+               ($xname . '_TASKS', $xname . '_IFC', 'star__ifc', 0, $where,
+               # The transform code to run on each filename.
+               sub {
+                 my ($subvar, $task, $cond, $full_cond) = @_;
+                 ($task ne $xname) || do {
+                   # bad -- there should be no mention of a monolith.ifl file
+                   # Perhaps the user wants to make an ATASK and hasn't
+                   # read the documentation.  Also, we mustn't have
+                   # monolith:monolith in task_monolith_pairs, as that would
+                   # cause the monolith to be linked to itself (bad!).
+                   err_am ("${xname}_TASKS includes monolith name (if you are making an ATASK, simply omit this variable)");
+                 };
+                 my @r;
+                 push (@r, $task . '.ifc');
+                 push (@ifls, $task . '.ifl');
+                 push (@task_monolith_pairs, "$task:$xname");
+                 $ntasks++;
+                 return @r;
+               });
+          ($ntasks > 0) || do {
+            err_am ("${xname}_TASKS empty (if you are making an ATASK, simply omit this variable");
+          };
+
+          push (@all_ifcs, $resvar);
+
+          &pretty_print_rule ($xname . '.ifl:', "\t\t", @ifls);
+          $output_rules .= "\trm -f \$\@\n";
+          $output_rules .= "\techo 'monolith $xname' >\$\@\n";
+          $output_rules .= makefile_wrap ("\t", "\t\t",
+                                          ('cat', @ifls, '>>$@'));
+          $output_rules .= "\techo 'endmonolith' >>\$\@\n";
+          $output_rules .= "\n";
+
+          # distribute all task ifls, but not the monolith ifl,
+          # which is generated (using the rule above) at build time
+          push_dist_common (@ifls);
+        }
+      else 
+        {
+          # That's OK -- we're building an ATASK.
+          # Distribute the monolith .ifl
+          push_dist_common ($xname . '.ifl');
+        }
+
+      # Declare that the monolith .ifc file is a dependency of the
+      # monolith.  This may be generated or (more commonly if this is an
+      # ATASK) it will exist already.  Add this to the monolith
+      # dependencies variable (am I misusing this variable?)
+      my $monoifc = $xname . '.ifc';
+      push (@all_ifcs, $monoifc); # include this in the full list of ifc files
+
+      my $gotdeps = var ($xname . '_DEPENDENCIES');
+      Automake::Variable::define ($xname . '_DEPENDENCIES', VAR_MAKEFILE,
+                                  ($gotdeps ? '+' : ''), TRUE,
+                                  $monoifc,
+                                  '', INTERNAL, VAR_ASIS);
+      set_seen ($xname . '_DEPENDENCIES');
+    }
+
+  Automake::Variable::define ('bin_MONOLITH_IFCS', VAR_AUTOMAKE, '', TRUE,
+                              "@all_ifcs",
+                              '', INTERNAL, VAR_PRETTY);
+  # These .ifc files should be built at 'make all' time
+  push (@all, '$(bin_MONOLITH_IFCS)');
+  # The collection of task-monolith pairs is used when installing/linking
+  # .ifc files
+  Automake::Variable::define ('TASK_MONOLITH_PAIRS', VAR_AUTOMAKE, '', TRUE,
+                              "@task_monolith_pairs",
+                              '', INTERNAL, VAR_PRETTY);
+  # Template monoliths.am refers to variables INSTALL_MONOLITH{,_ENV},
+  # so define these to be the same as the corresponding PROGRAM ones.
+  Automake::Variable::define ('INSTALL_MONOLITH', VAR_AUTOMAKE, '', TRUE,
+                              '$(INSTALL_PROGRAM)',
+                              '', INTERNAL, VAR_PRETTY);
+  Automake::Variable::define ('INSTALL_MONOLITH_ENV', VAR_AUTOMAKE, '', TRUE,
+                              '$(INSTALL_PROGRAM_ENV)',
+                              '', INTERNAL, VAR_PRETTY);
+  
 }
 
 
@@ -8238,8 +8511,9 @@ sub am_install_var
 	}
       # A blatant hack: we rewrite each _PROGRAMS primary to include
       # EXEEXT.
+      # Starlink-specific: the same for MONOLITHS.
       append_exeext { 1 } $one_name
-	if $primary eq 'PROGRAMS';
+        if $primary eq 'PROGRAMS' or $primary eq 'MONOLITHS';
       # "EXTRA" shouldn't be used when generating clean targets,
       # all, or install targets.  We used to warn if EXTRA_FOO was
       # defined uselessly, but this was annoying.
@@ -8889,6 +9163,8 @@ sub generate_makefile
   handle_libraries;
   handle_ltlibraries;
   handle_programs;
+  # Starlink-specific: ADAM monoliths.
+  handle_monoliths;
   handle_link_dependencies;
   handle_scripts;
 
