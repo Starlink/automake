@@ -473,7 +473,7 @@ my $am_file = 'BUG';
 my %starlink_seen_features = ();
 my %starlink_predist_sources = ();
 
-# Override rules file for given prefix_PRIMARY targets.
+# Starlink-specific: override rules file for given prefix_PRIMARY targets.
 # That is, $special_rules_file{share_DATA}='foo' would cause foo.am,
 # rather than data.am, to be the file substituted when generating the
 # Makefile.in fragments for the share_DATA targets and variables.
@@ -8546,21 +8546,21 @@ sub am_install_var
       # Singular form of $PRIMARY.
       (my $one_primary = $primary) =~ s/S$//;
 
-      # substitute filel '$file', unless there's an overriding entry
-      # in %special_rules_file.
-      $output_rules .= file_contents (($special_rules_file{$X.'_'.$primary}
-                                        || $file),
+      # Starlink-specific: substitute file '$file', unless there's an
+      # overriding entry in %special_rules_file.
+      $output_rules .= file_contents ($special_rules_file{$X . '_' . $primary}
+                                        || $file,
                                       $where,
-				      PRIMARY     => $primary,
-				      ONE_PRIMARY => $one_primary,
-				      DIR         => $X,
-				      NDIR        => $nodir_name,
-				      BASE        => $strip_subdir,
-				      EXEC      => $exec_p,
-				      INSTALL   => $install_p,
-				      DIST      => $dist_p,
-				      DISTVAR   => $distvar,
-				      'CK-OPTS' => $check_options_p);
+                                      PRIMARY     => $primary,
+                                      ONE_PRIMARY => $one_primary,
+                                      DIR         => $X,
+                                      NDIR        => $nodir_name,
+                                      BASE        => $strip_subdir,
+                                      EXEC        => $exec_p,
+                                      INSTALL     => $install_p,
+                                      DIST        => $dist_p,
+                                      DISTVAR     => $distvar,
+                                      'CK-OPTS'   => $check_options_p);
     }
 
   # The JAVA variable is used as the name of the Java interpreter.
