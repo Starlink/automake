@@ -269,6 +269,7 @@ libtool_macros_TESTS = \
   t/pr72.sh \
   t/reqd2.sh \
   t/silent-lt.sh \
+  t/starlink-link-scripts.sh \
   t/stdlib2.sh \
   t/strip3.sh \
   t/subobj-clean-lt-pr10697.sh \
@@ -337,6 +338,7 @@ t/pr401b.log:  t/libtool-macros.log
 t/pr72.log:  t/libtool-macros.log
 t/reqd2.log:  t/libtool-macros.log
 t/silent-lt.log:  t/libtool-macros.log
+t/starlink-link-scripts.log:  t/libtool-macros.log
 t/stdlib2.log:  t/libtool-macros.log
 t/strip3.log:  t/libtool-macros.log
 t/subobj-clean-lt-pr10697.log:  t/libtool-macros.log

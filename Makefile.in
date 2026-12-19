@@ -891,11 +891,15 @@ dist_am_DATA = \
   lib/am/ltlibrary.am \
   lib/am/mans-vars.am \
   lib/am/mans.am \
+  lib/am/monoliths.am \
   lib/am/program.am \
   lib/am/progs.am \
   lib/am/python.am \
   lib/am/remake-hdr.am \
   lib/am/scripts.am \
+  lib/am/starlink.am \
+  lib/am/starlink_messgen.am \
+  lib/am/starlink_stardocs.am \
   lib/am/subdirs.am \
   lib/am/tags.am \
   lib/am/texi-vers.am \
@@ -2014,6 +2018,7 @@ t/spy-double-colon.sh \
 t/spy-rm.tap \
 t/src-acsubst.sh \
 t/stamph2.sh \
+t/starlink-link-scripts.sh \
 t/stdinc.sh \
 t/stdlib.sh \
 t/stdlib2.sh \
@@ -2463,6 +2468,7 @@ libtool_macros_TESTS = \
   t/pr72.sh \
   t/reqd2.sh \
   t/silent-lt.sh \
+  t/starlink-link-scripts.sh \
   t/stdlib2.sh \
   t/strip3.sh \
   t/subobj-clean-lt-pr10697.sh \
@@ -4211,6 +4217,7 @@ t/pr401b.log:  t/libtool-macros.log
 t/pr72.log:  t/libtool-macros.log
 t/reqd2.log:  t/libtool-macros.log
 t/silent-lt.log:  t/libtool-macros.log
+t/starlink-link-scripts.log:  t/libtool-macros.log
 t/stdlib2.log:  t/libtool-macros.log
 t/strip3.log:  t/libtool-macros.log
 t/subobj-clean-lt-pr10697.log:  t/libtool-macros.log

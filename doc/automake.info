@@ -1,9 +1,9 @@
-This is automake.info, produced by makeinfo version 7.3 from
+This is automake.info, produced by makeinfo version 7.2 from
 automake.texi.
 
-This manual is for GNU Automake (version 1.20, 7 November 2026), a
-program that creates GNU standards-compliant Makefiles from template
-files.
+This manual is for GNU Automake (version 1.20-starlink, 19 December
+2026), a program that creates GNU standards-compliant Makefiles from
+template files.
 
    Copyright © 1995-2026 Free Software Foundation, Inc.
 
@@ -27,238 +27,238 @@ END-INFO-DIR-ENTRY
 
 
 Indirect:
-automake.info-1: 1076
-automake.info-2: 303544
-automake.info-3: 603056
+automake.info-1: 1086
+automake.info-2: 303574
+automake.info-3: 603096
 
 Tag Table:
 (Indirect)
-Node: Top1076
-Node: Introduction15061
-Ref: Introduction-Footnote-116470
-Node: Autotools Introduction16627
-Node: GNU Build System18003
-Node: Use Cases20747
-Node: Basic Installation22875
-Node: Standard Targets26450
-Node: Standard Directory Variables27916
-Node: Standard Configuration Variables29773
-Node: config.site31132
-Node: VPATH Builds32558
-Node: Two-Part Install36616
-Node: Cross-Compilation39058
-Node: Renaming42024
-Node: DESTDIR43180
-Node: Preparing Distributions45360
-Node: Dependency Tracking47716
-Node: Nested Packages49824
-Node: Why Autotools51326
-Node: Hello World52968
-Ref: amhello Explained53390
-Node: Creating amhello53562
-Node: amhello's configure.ac Setup Explained59372
-Node: amhello's Makefile.am Setup Explained64289
-Node: Generalities67987
-Node: General Operation68681
-Node: Strictness72099
-Ref: Gnits72233
-Node: Uniform76357
-Node: Length Limitations81250
-Node: Canonicalization83560
-Node: User Variables84632
-Node: Auxiliary Programs86113
-Node: Examples90064
-Node: Complete90934
-Node: true93017
-Node: automake Invocation95501
-Ref: Invoking automake95702
-Node: configure104312
-Node: Requirements105239
-Node: Optional110475
-Node: aclocal Invocation120222
-Ref: Invoking aclocal120427
-Node: aclocal Options123724
-Node: Macro Search Path128087
-Ref: dirlist129946
-Ref: ACLOCAL_PATH132289
-Node: Extending aclocal134206
-Node: Local Macros137858
-Node: Serials141639
-Node: Future of aclocal146878
-Node: Macros149127
-Node: Public Macros149668
-Ref: Modernize AM_INIT_AUTOMAKE invocation151287
-Node: Obsolete Macros157956
-Node: Private Macros159298
-Node: Directories160744
-Node: Subdirectories162333
-Node: Conditional Subdirectories165725
-Node: SUBDIRS vs DIST_SUBDIRS167402
-Node: Subdirectories with AM_CONDITIONAL169040
-Node: Subdirectories with AC_SUBST170230
-Node: Unconfigured Subdirectories171057
-Node: Alternative174515
-Node: Subpackages176694
-Node: Programs180039
-Node: A Program181638
-Node: Program Sources182361
-Node: Linking184260
-Node: Conditional Sources189058
-Node: Conditional Programs191980
-Node: A Library193868
-Node: A Shared Library196544
-Node: Libtool Concept197546
-Node: Libtool Libraries199562
-Node: Conditional Libtool Libraries201296
-Node: Conditional Libtool Sources203757
-Node: Libtool Convenience Libraries205144
-Node: Libtool Modules208575
-Node: Libtool Flags209893
-Node: LTLIBOBJS211807
-Node: Libtool Issues212442
-Node: Error required file ltmain.sh not found212864
-Node: Libtool library used but LIBTOOL is undefined214137
-Node: Objects created both with libtool and without217443
-Node: Program and Library Variables219361
-Node: Default _SOURCES231712
-Node: LIBOBJS234189
-Node: Program Variables239416
-Node: Yacc and Lex242955
-Node: Linking Multiple Yacc Parsers247410
-Node: C++ Support249294
-Node: Objective C Support250154
-Node: Objective C++ Support251108
-Node: Unified Parallel C Support252111
-Node: Assembly Support253087
-Node: Fortran 77 Support254259
-Ref: Fortran 77 Support-Footnote-1255922
-Node: Preprocessing Fortran 77256125
-Node: Compiling Fortran 77 Files256729
-Node: Mixing Fortran 77 With C and C++257341
-Ref: Mixing Fortran 77 With C and C++-Footnote-1259662
-Node: How the Linker is Chosen259970
-Node: Fortran 9x Support261507
-Node: Compiling Fortran 9x Files262533
-Node: Java Support with gcj263169
-Node: Vala Support264650
-Node: Algol 68 Support267132
-Node: Support for Other Languages268083
-Node: Dependencies268795
-Node: EXEEXT271880
-Node: Other Objects274107
-Node: Scripts274689
-Node: Headers277548
-Node: Data279339
-Node: Sources280053
-Node: Built Sources Example283258
-Node: Other GNU Tools290449
-Node: Emacs Lisp290978
-Node: gettext293075
-Node: Libtool293763
-Node: Java294022
-Node: Python296677
-Node: Supported Python versions303544
-Node: Documentation304864
-Node: Texinfo305112
-Node: Man Pages313479
-Node: Install316604
-Node: Basics of Installation317299
-Node: The Two Parts of Install318829
-Node: Extending Installation320368
-Node: Staged Installs321132
-Node: Install Rules for the User322545
-Node: Clean323095
-Node: Dist325263
-Node: Basics of Distribution325836
-Node: Fine-grained Distribution Control331644
-Node: The dist Hook332571
-Node: Listing Distributed Files335101
-Node: Checking the Distribution335490
-Node: DISTCHECK_CONFIGURE_FLAGS337399
-Node: distcheck-hook339088
-Node: dvi and distcheck340016
-Node: distcleancheck340942
-Node: distuninstallcheck342763
-Node: Errors with distclean343830
-Node: The Types of Distributions349748
-Node: Tests355419
-Node: Generalities about Testing356615
-Node: Simple Tests359933
-Node: Scripts-based Testsuites360314
-Ref: Testsuite progress on console362679
-Ref: Simple tests and color-tests364772
-Node: Testsuite Environment Overrides366888
-Node: Serial Test Harness369485
-Node: Parallel Test Harness371564
-Node: Parallel Test Basics372441
-Ref: Basics of test metadata372612
-Node: Parallel Test Runners375153
-Node: Parallel Test Selection377002
-Node: Parallel Test Dependencies379817
-Node: Parallel Test Variables381398
-Node: Custom Test Drivers382652
-Node: Overview of Custom Test Drivers Support382943
-Node: Declaring Custom Test Drivers385983
-Node: API for Custom Test Drivers387405
-Node: Command-line arguments for test drivers388177
-Ref: Command-line arguments for test drivers-Footnote-1391130
-Node: Log files generation and test results recording391501
-Node: Testsuite progress output395707
-Node: Using the TAP test protocol397123
-Node: Introduction to TAP397483
-Node: Use TAP with the Automake test harness399259
-Node: TAP setup and examples403902
-Node: TAP stderr examples406444
-Node: TAP prefixing stderr408289
-Node: Incompatibility with other TAP parsers and drivers411655
-Node: Links and external resources on TAP413049
-Node: DejaGnu Tests414635
-Node: Install Tests416759
-Node: Rebuilding417069
-Node: Options421156
-Node: Options generalities421455
-Node: List of Automake options423236
-Ref: tar-formats433236
-Node: Miscellaneous436800
-Node: Tags437143
-Node: Suffixes440339
-Node: Include442145
-Node: Conditionals444002
-Node: Usage of Conditionals444860
-Node: Limits of Conditionals448741
-Node: Silencing Make449926
-Node: Make verbosity450332
-Ref: Make verbosity-Footnote-1451724
-Node: Tricks For Silencing Make451798
-Node: Automake Silent Rules454287
-Node: Unsilencing Automake461702
-Node: Not Enough462956
-Node: Extending463410
-Node: Third-Party Makefiles468440
-Node: Distributing475704
-Node: API Versioning476445
-Node: Compatible Feature Adoption479212
-Node: Upgrading480257
-Node: FAQ482296
-Node: Version Control483350
-Ref: CVS483514
-Node: maintainer-mode491655
-Node: Wildcards495831
-Node: Limitations on File Names499273
-Node: Flag Variables Ordering501899
-Node: Renamed Objects509902
-Node: Per-Object Flags511493
-Node: Multiple Outputs514503
-Node: Hard-Coded Install Paths526540
-Node: Debugging Make Rules531683
-Ref: Debugging Make Rules-Footnote-1533857
-Node: Reporting Bugs534033
-Node: Copying This Manual535669
-Node: GNU Free Documentation License535899
-Node: Indices561000
-Node: Macro Index561289
-Node: Variable Index567571
-Node: General Index603056
+Node: Top1086
+Node: Introduction15081
+Ref: Introduction-Footnote-116490
+Node: Autotools Introduction16647
+Node: GNU Build System18023
+Node: Use Cases20767
+Node: Basic Installation22895
+Node: Standard Targets26470
+Node: Standard Directory Variables27936
+Node: Standard Configuration Variables29793
+Node: config.site31152
+Node: VPATH Builds32578
+Node: Two-Part Install36636
+Node: Cross-Compilation39078
+Node: Renaming42044
+Node: DESTDIR43200
+Node: Preparing Distributions45380
+Node: Dependency Tracking47736
+Node: Nested Packages49844
+Node: Why Autotools51346
+Node: Hello World52988
+Ref: amhello Explained53410
+Node: Creating amhello53582
+Node: amhello's configure.ac Setup Explained59392
+Node: amhello's Makefile.am Setup Explained64309
+Node: Generalities68007
+Node: General Operation68701
+Node: Strictness72119
+Ref: Gnits72253
+Node: Uniform76377
+Node: Length Limitations81270
+Node: Canonicalization83580
+Node: User Variables84652
+Node: Auxiliary Programs86133
+Node: Examples90084
+Node: Complete90954
+Node: true93037
+Node: automake Invocation95521
+Ref: Invoking automake95722
+Node: configure104332
+Node: Requirements105259
+Node: Optional110495
+Node: aclocal Invocation120242
+Ref: Invoking aclocal120447
+Node: aclocal Options123744
+Node: Macro Search Path128107
+Ref: dirlist129966
+Ref: ACLOCAL_PATH132309
+Node: Extending aclocal134226
+Node: Local Macros137878
+Node: Serials141659
+Node: Future of aclocal146898
+Node: Macros149147
+Node: Public Macros149688
+Ref: Modernize AM_INIT_AUTOMAKE invocation151307
+Node: Obsolete Macros157976
+Node: Private Macros159318
+Node: Directories160764
+Node: Subdirectories162353
+Node: Conditional Subdirectories165745
+Node: SUBDIRS vs DIST_SUBDIRS167422
+Node: Subdirectories with AM_CONDITIONAL169060
+Node: Subdirectories with AC_SUBST170250
+Node: Unconfigured Subdirectories171077
+Node: Alternative174535
+Node: Subpackages176714
+Node: Programs180059
+Node: A Program181658
+Node: Program Sources182381
+Node: Linking184280
+Node: Conditional Sources189078
+Node: Conditional Programs192000
+Node: A Library193888
+Node: A Shared Library196564
+Node: Libtool Concept197566
+Node: Libtool Libraries199582
+Node: Conditional Libtool Libraries201316
+Node: Conditional Libtool Sources203777
+Node: Libtool Convenience Libraries205164
+Node: Libtool Modules208595
+Node: Libtool Flags209913
+Node: LTLIBOBJS211827
+Node: Libtool Issues212462
+Node: Error required file ltmain.sh not found212884
+Node: Libtool library used but LIBTOOL is undefined214157
+Node: Objects created both with libtool and without217463
+Node: Program and Library Variables219381
+Node: Default _SOURCES231732
+Node: LIBOBJS234209
+Node: Program Variables239436
+Node: Yacc and Lex242975
+Node: Linking Multiple Yacc Parsers247430
+Node: C++ Support249314
+Node: Objective C Support250174
+Node: Objective C++ Support251128
+Node: Unified Parallel C Support252131
+Node: Assembly Support253107
+Node: Fortran 77 Support254279
+Ref: Fortran 77 Support-Footnote-1255942
+Node: Preprocessing Fortran 77256145
+Node: Compiling Fortran 77 Files256749
+Node: Mixing Fortran 77 With C and C++257361
+Ref: Mixing Fortran 77 With C and C++-Footnote-1259682
+Node: How the Linker is Chosen259990
+Node: Fortran 9x Support261527
+Node: Compiling Fortran 9x Files262553
+Node: Java Support with gcj263189
+Node: Vala Support264670
+Node: Algol 68 Support267152
+Node: Support for Other Languages268103
+Node: Dependencies268815
+Node: EXEEXT271900
+Node: Other Objects274127
+Node: Scripts274709
+Node: Headers277568
+Node: Data279359
+Node: Sources280073
+Node: Built Sources Example283278
+Node: Other GNU Tools290469
+Node: Emacs Lisp290998
+Node: gettext293095
+Node: Libtool293783
+Node: Java294042
+Node: Python296697
+Node: Supported Python versions303574
+Node: Documentation304894
+Node: Texinfo305142
+Node: Man Pages313509
+Node: Install316634
+Node: Basics of Installation317329
+Node: The Two Parts of Install318859
+Node: Extending Installation320398
+Node: Staged Installs321162
+Node: Install Rules for the User322575
+Node: Clean323125
+Node: Dist325293
+Node: Basics of Distribution325866
+Node: Fine-grained Distribution Control331674
+Node: The dist Hook332601
+Node: Listing Distributed Files335131
+Node: Checking the Distribution335520
+Node: DISTCHECK_CONFIGURE_FLAGS337429
+Node: distcheck-hook339118
+Node: dvi and distcheck340046
+Node: distcleancheck340972
+Node: distuninstallcheck342793
+Node: Errors with distclean343860
+Node: The Types of Distributions349778
+Node: Tests355449
+Node: Generalities about Testing356645
+Node: Simple Tests359963
+Node: Scripts-based Testsuites360344
+Ref: Testsuite progress on console362709
+Ref: Simple tests and color-tests364802
+Node: Testsuite Environment Overrides366918
+Node: Serial Test Harness369515
+Node: Parallel Test Harness371594
+Node: Parallel Test Basics372471
+Ref: Basics of test metadata372642
+Node: Parallel Test Runners375183
+Node: Parallel Test Selection377032
+Node: Parallel Test Dependencies379847
+Node: Parallel Test Variables381428
+Node: Custom Test Drivers382682
+Node: Overview of Custom Test Drivers Support382973
+Node: Declaring Custom Test Drivers386013
+Node: API for Custom Test Drivers387435
+Node: Command-line arguments for test drivers388207
+Ref: Command-line arguments for test drivers-Footnote-1391160
+Node: Log files generation and test results recording391531
+Node: Testsuite progress output395737
+Node: Using the TAP test protocol397153
+Node: Introduction to TAP397513
+Node: Use TAP with the Automake test harness399289
+Node: TAP setup and examples403932
+Node: TAP stderr examples406474
+Node: TAP prefixing stderr408319
+Node: Incompatibility with other TAP parsers and drivers411685
+Node: Links and external resources on TAP413079
+Node: DejaGnu Tests414665
+Node: Install Tests416789
+Node: Rebuilding417099
+Node: Options421186
+Node: Options generalities421485
+Node: List of Automake options423266
+Ref: tar-formats433266
+Node: Miscellaneous436830
+Node: Tags437173
+Node: Suffixes440369
+Node: Include442175
+Node: Conditionals444032
+Node: Usage of Conditionals444890
+Node: Limits of Conditionals448771
+Node: Silencing Make449956
+Node: Make verbosity450362
+Ref: Make verbosity-Footnote-1451754
+Node: Tricks For Silencing Make451828
+Node: Automake Silent Rules454317
+Node: Unsilencing Automake461732
+Node: Not Enough462986
+Node: Extending463440
+Node: Third-Party Makefiles468470
+Node: Distributing475734
+Node: API Versioning476475
+Node: Compatible Feature Adoption479242
+Node: Upgrading480287
+Node: FAQ482326
+Node: Version Control483380
+Ref: CVS483544
+Node: maintainer-mode491685
+Node: Wildcards495861
+Node: Limitations on File Names499303
+Node: Flag Variables Ordering501929
+Node: Renamed Objects509932
+Node: Per-Object Flags511523
+Node: Multiple Outputs514533
+Node: Hard-Coded Install Paths526570
+Node: Debugging Make Rules531713
+Ref: Debugging Make Rules-Footnote-1533887
+Node: Reporting Bugs534063
+Node: Copying This Manual535699
+Node: GNU Free Documentation License535929
+Node: Indices561030
+Node: Macro Index561319
+Node: Variable Index567601
+Node: General Index603096
 
 End Tag Table
 

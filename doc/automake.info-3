@@ -1,9 +1,9 @@
-This is automake.info, produced by makeinfo version 7.3 from
+This is automake.info, produced by makeinfo version 7.2 from
 automake.texi.
 
-This manual is for GNU Automake (version 1.20, 7 November 2026), a
-program that creates GNU standards-compliant Makefiles from template
-files.
+This manual is for GNU Automake (version 1.20-starlink, 19 December
+2026), a program that creates GNU standards-compliant Makefiles from
+template files.
 
    Copyright © 1995-2026 Free Software Foundation, Inc.
 
