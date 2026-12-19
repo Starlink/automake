@@ -49,6 +49,7 @@ dist_am_DATA = \
   %D%/ltlibrary.am \
   %D%/mans-vars.am \
   %D%/mans.am \
+  %D%/monoliths.am \
   %D%/program.am \
   %D%/progs.am \
   %D%/python.am \
