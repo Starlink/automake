@@ -54,6 +54,7 @@ dist_am_DATA = \
   %D%/remake-hdr.am \
   %D%/scripts.am \
   %D%/starlink.am \
+  %D%/starlink_messgen.am \
   %D%/subdirs.am \
   %D%/tags.am \
   %D%/texi-vers.am \

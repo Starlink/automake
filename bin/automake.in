@@ -4754,6 +4754,157 @@ sub handle_headers ()
     }
 }
 
+# Starlink: handle messgen declarations
+#
+# Declarations in Makefile.am look like:
+#   include_MESSAGES = x_err.h X_ERR
+#   x_err_h_SOURCES = x_err.msg
+# with the sources declaration defaulting obviously.  Since this subroutine 
+# defines starhelp_DATA (or appends to it if it is already defined), it must be
+# called before handle_data.
+sub handle_messgen
+{
+  my @r = &am_install_var ('-defaultdist',
+                           'header', 'MESSAGES',
+                           'include',
+                           'noinst');
+
+  return if ! @r;
+
+  $starlink_seen_features{messgen} || do {
+    err_am("have _MESSAGES primary, but no STAR_MESSGEN in configure.ac");
+  };
+
+  my %messgen_sourcefiles;
+  foreach (@r)
+    {
+      my $loc = $_->[0]->get;
+      my $msgfile = $_->[1];
+      my $normalmsg;
+      ($normalmsg = $msgfile) =~ s/[^a-zA-Z0-9@]/_/;
+      my $sourcesvar = var($normalmsg . '_SOURCES');
+      if ($sourcesvar)
+        {
+          my $srcfile = $sourcesvar ->rdef(TRUE)->value;
+          if (! -f $srcfile)
+            {
+              err_am ($loc . ": file $srcfile does not exist");
+              next;
+            }
+          if (defined $messgen_sourcefiles{$srcfile})
+            {
+              $messgen_sourcefiles{$srcfile} .= " $msgfile ";
+            }
+          else
+            {
+              $messgen_sourcefiles{$srcfile} = " $msgfile ";
+            }
+          set_seen ($sourcesvar->name);
+        }
+      else
+        {
+          # No sources variable -- default it
+          if ($msgfile =~ /^([A-Za-z_]*)(\.h)?$/)
+            {
+              my $srcfile = $1 . '.msg';
+              $srcfile =~ tr{[A-Z]}{[a-z]};
+              if (! -f $relative_dir . '/' . $srcfile)
+                {
+                  err_am($loc . ": no ${normalmsg}_SOURCES variable, and defaulted $relative_dir/$srcfile does not exist");
+                  next;
+                }
+              if (defined $messgen_sourcefiles{$srcfile})
+                {
+                  $messgen_sourcefiles{$srcfile} .= " $msgfile ";
+                }
+              else
+                {
+                  $messgen_sourcefiles{$srcfile} = " $msgfile ";
+                }
+            }
+          else
+            {
+              err_am($loc . ": unrecognised form of msg file $msgfile");
+              next;
+            }
+        }
+    }
+
+  foreach my $msg (keys %messgen_sourcefiles)
+    {
+      my $fac = '';
+      my $code = '';
+      open (MSG, "<$relative_dir/$msg") ||
+        do {
+          print "Eeek! .msg source $msg doesn't exist -- ignored\n";
+          next;
+        };
+      while (<MSG>) 
+        {
+          # The messgen facility requires this line to match
+          # ([A-Z]*),(\d*).  Be (much) more liberal here, so that
+          # it's the messgen facility which objects to bad
+          # formatting, and not us.
+          if (/\.FACILITY\s*(\w*)\D*(\d*)/)
+            {
+              $fac = $1;
+              $code = $2;
+              last;
+            }
+        }
+      close(MSG);
+      my $ERRfile = $fac . '_ERR';
+      my $errfile = $fac . '_err';
+      my $errhfile = $fac . '_err.h';
+      my $facfile = 'fac_' . $code . '_err';
+      $errfile =~ tr[A-Z][a-z]; # force lowercase
+      $ERRfile =~ tr[a-z][A-Z]; # uppercase
+      $errhfile=~ tr[A-Z][a-z]; # force lowercase
+
+      my $reqfiles = $messgen_sourcefiles{$msg};
+      $reqfiles =~ / $ERRfile / || do { $ERRfile = 0; };
+      $reqfiles =~ / $errfile / || do { $errfile = 0; };
+      $reqfiles =~ / $errhfile / || do { $errhfile = 0; };
+
+      $output_rules .= file_contents ('starlink_messgen',
+                                      new Automake::Location,
+                                      UERRFILE => $ERRfile,
+                                      LERRFILE => $errfile,
+                                      ERRHFILE => $errhfile,
+                                      FACERRFILE => $facfile,
+                                      MSG => $msg,
+                                      );
+
+      my $starfacsdata = var ('starfacs_DATA');
+      # Append the fac_ file to starfacs_DATA if this is defined,
+      # or define if not.
+      Automake::Variable::define ('starfacs_DATA', VAR_MAKEFILE,
+                                  ($starfacsdata ? '+' : ''), TRUE,
+                                  $facfile,
+                                  '', INTERNAL, VAR_ASIS);
+
+      my @messgen_products;
+      push(@messgen_products, $ERRfile) if $ERRfile;
+      push(@messgen_products, $errfile) if $errfile;
+      push(@messgen_products, $errhfile) if $errhfile;
+      push(@messgen_products, $facfile);
+
+      foreach my $f (@messgen_products) {
+        # Each of the generated messgen output files should be both
+        # distributed and listed as maintainer-clean files.
+        push_dist_common ('$(srcdir)/' . $f);
+        $clean_files{$f} = MAINTAINER_CLEAN;
+      }
+    }
+
+  # The analogous INSTALL_HEADER is defined in lib/header-vars.am,
+  # but it seems neater to define this here.
+  Automake::Variable::define ('INSTALL_MESSAGE', VAR_AUTOMAKE, '', TRUE,
+                              '$(INSTALL_DATA)',
+                              '', INTERNAL, VAR_PRETTY);
+}
+  
+
 sub handle_gettext ()
 {
   return if ! $seen_gettext || $relative_dir ne '.';
@@ -8704,6 +8855,7 @@ sub generate_makefile
   handle_python;
   handle_java;
   handle_man_pages;
+  handle_messgen;           # STARLINK-MODS: must be called before handle_data
   handle_data;
   handle_headers;
   handle_subdirs;
