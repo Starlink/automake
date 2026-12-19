@@ -5817,6 +5817,11 @@ sub scan_autoconf_files ()
 
 ################################################################
 
+# Starlink-specific: checks for the 'startree' strictness (none yet).
+sub check_startree_standards ()
+{
+}
+
 # Do any extra checking for GNU standards.
 sub check_gnu_standards ()
 {
@@ -8314,6 +8319,7 @@ sub generate_makefile
     if var 'DIST_SUBDIRS' && ! var 'SUBDIRS';
 
   # Check first, because we might modify some state.
+  check_startree_standards;
   check_gnu_standards;
   check_gnits_standards;
 
@@ -8519,6 +8525,7 @@ Dependency tracking:
 
 Flavors:
       --foreign          set strictness to foreign
+      --startree         set strictness to startree (much like foreign)
       --gnits            set strictness to gnits
       --gnu              set strictness to gnu
 
@@ -8578,7 +8585,8 @@ Written by Tom Tromey <tromey@redhat.com>
 # Parse command line.
 sub parse_arguments ()
 {
-  my $strict = 'gnu';
+  # Starlink-specific: the default strictness is 'startree', not 'gnu'.
+  my $strict = 'startree';
   my $ignore_deps = 0;
   my @warnings = ();
 
@@ -8591,6 +8599,7 @@ sub parse_arguments ()
      'gnu'		=> sub { $strict = 'gnu'; },
      'gnits'		=> sub { $strict = 'gnits'; },
      'foreign'		=> sub { $strict = 'foreign'; },
+     'startree'         => sub { $strict = 'startree'; },
      'include-deps'	=> sub { $ignore_deps = 0; },
      'i|ignore-deps'	=> sub { $ignore_deps = 1; },
      'no-force'	=> sub { $force_generation = 0; },

@@ -513,6 +513,15 @@ sub set_strictness ($)
       setup_channel 'extra-portability', silent => 1;
       setup_channel 'gnu', silent => 1;
     }
+  elsif ($name eq 'startree')
+    {
+      # Starlink-specific: like 'foreign', but the portability channels
+      # are left as they are.
+      setup_channel 'error-gnu', silent => 1;
+      setup_channel 'error-gnu/warn', silent => 0, type => 'warning';
+      setup_channel 'error-gnits', silent => 1;
+      setup_channel 'gnu', silent => 1;
+    }
   else
     {
       prog_error "level '$name' not recognized";
