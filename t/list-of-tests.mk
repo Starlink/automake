@@ -1041,6 +1041,7 @@ t/spy-double-colon.sh \
 t/spy-rm.tap \
 t/src-acsubst.sh \
 t/stamph2.sh \
+t/starlink-link-scripts.sh \
 t/stdinc.sh \
 t/stdlib.sh \
 t/stdlib2.sh \
